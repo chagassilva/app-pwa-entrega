@@ -19,7 +19,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 
-    <!-- SDK DO ONESIGNAL -->
+    <!-- SDK DO ONESIGNAL (COM TEXTOS TRADUZIDOS) -->
     <script
       src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
       defer
@@ -31,6 +31,22 @@
           appId: "3efc2b8e-794f-4464-87cd-1038da37499e",
           notifyButton: {
             enable: false,
+          },
+          promptOptions: {
+            slidedown: {
+              prompts: [
+                {
+                  type: "push",
+                  autoPrompt: false,
+                  text: {
+                    actionMessage:
+                      "Deseja ser avisado automaticamente quando uma nova rota de entrega for liberada para você?",
+                    acceptButton: "Sim, Permitir",
+                    cancelButton: "Agora não",
+                  },
+                },
+              ],
+            },
           },
         });
       });
