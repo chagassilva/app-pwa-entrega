@@ -19,97 +19,162 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 
+    <!-- SDK DO ONESIGNAL -->
+    <script
+      src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+      defer
+    ></script>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.init({
+          appId: "3efc2b8e-794f-4464-87cd-1038da37499e",
+          notifyButton: {
+            enable: false,
+          },
+        });
+      });
+    </script>
+
     <style>
       body {
-       font-family: "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
-      .loader-page { text-align: center; padding: 40px 20px; color: #64748b; font-weight: bold; }
-      .hidden-screen { display: none !important; }
+        font-family: "Segoe UI", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .loader-page {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+        font-weight: bold;
+      }
+      .hidden-screen {
+        display: none !important;
+      }
     </style>
-
-
-
   </head>
   <body class="bg-gray-100 text-slate-800 min-h-screen pb-10">
-    
     <!-- ==========================================
-         TELA DE LOGIN (RESPONSIVIDADE AJUSTADA)
+         TELA DE LOGIN
     =========================================== -->
-    <div id="tela-login" class="min-h-[100dvh] flex flex-col md:justify-center md:items-center bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 md:bg-none md:bg-slate-50 relative overflow-hidden">
-        
-        <!-- Fundo Decorativo (Apenas Desktop) -->
-        <div class="hidden md:block absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 shadow-inner transition-all duration-500">
-            <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20"></div>
-            <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full mix-blend-screen filter blur-[150px] opacity-20"></div>
+    <div
+      id="tela-login"
+      class="min-h-[100dvh] flex flex-col md:justify-center md:items-center bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 md:bg-none md:bg-slate-50 relative overflow-hidden"
+    >
+      <div
+        class="hidden md:block absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 shadow-inner transition-all duration-500"
+      >
+        <div
+          class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20"
+        ></div>
+        <div
+          class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full mix-blend-screen filter blur-[150px] opacity-20"
+        ></div>
+      </div>
+
+      <div
+        class="md:hidden absolute top-0 left-0 w-full h-1/2 overflow-hidden pointer-events-none z-0"
+      >
+        <div
+          class="absolute top-[-20%] left-[-20%] w-64 h-64 bg-blue-500 rounded-full mix-blend-screen filter blur-[80px] opacity-40"
+        ></div>
+      </div>
+
+      <div class="flex-grow md:hidden z-0"></div>
+
+      <div
+        class="bg-white w-full md:max-w-md px-6 pb-8 pt-16 sm:px-10 rounded-t-[40px] md:rounded-[32px] shadow-[0_-15px_40px_rgba(0,0,0,0.2)] md:shadow-2xl text-center relative z-10 mt-20 md:mt-0 transition-all duration-500"
+      >
+        <div
+          class="absolute -top-14 left-1/2 transform -translate-x-1/2 bg-white w-28 h-28 flex items-center justify-center rounded-3xl shadow-xl border-[6px] border-white"
+        >
+          <img
+            src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png"
+            alt="TLD Distribuidora"
+            class="w-20 h-auto object-contain drop-shadow-sm"
+          />
         </div>
 
-        <!-- Efeito de Luz Mobile (Topo) -->
-        <div class="md:hidden absolute top-0 left-0 w-full h-1/2 overflow-hidden pointer-events-none z-0">
-             <div class="absolute top-[-20%] left-[-20%] w-64 h-64 bg-blue-500 rounded-full mix-blend-screen filter blur-[80px] opacity-40"></div>
+        <div class="mb-8 mt-2">
+          <h1 class="text-2xl font-black text-slate-800 tracking-tight">
+            Bem-vindo(a)
+          </h1>
+          <p class="text-sm text-slate-500 font-medium mt-1">
+            Acesse sua rota de hoje
+          </p>
         </div>
 
-        <!-- Espaçador invisível para empurrar o cartão para baixo no mobile -->
-        <div class="flex-grow md:hidden z-0"></div>
-
-        <!-- Cartão de Login (Colado embaixo no Mobile / Centralizado no Desktop) -->
-        <div class="bg-white w-full md:max-w-md px-6 pb-8 pt-16 sm:px-10 rounded-t-[40px] md:rounded-[32px] shadow-[0_-15px_40px_rgba(0,0,0,0.2)] md:shadow-2xl text-center relative z-10 mt-20 md:mt-0 transition-all duration-500">
-            
-            <!-- Logo Flutuante -->
-            <div class="absolute -top-14 left-1/2 transform -translate-x-1/2 bg-white w-28 h-28 flex items-center justify-center rounded-3xl shadow-xl border-[6px] border-white">
-                <img src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="TLD Distribuidora" class="w-20 h-auto object-contain drop-shadow-sm">
+        <div class="text-left mb-5 relative">
+          <label
+            class="block text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2 ml-2"
+            >Selecione seu nome</label
+          >
+          <div class="relative">
+            <div
+              class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none"
+            >
+              <i class="fa-solid fa-user text-slate-400"></i>
             </div>
-            
-            <!-- Título -->
-            <div class="mb-8 mt-2">
-                <h1 class="text-2xl font-black text-slate-800 tracking-tight">Bem-vindo(a)</h1>
-                <p class="text-sm text-slate-500 font-medium mt-1">Acesse sua rota de hoje</p>
+            <select
+              id="select-motorista"
+              class="w-full bg-slate-50/80 border border-slate-200 text-slate-800 font-bold rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block py-4 pl-12 pr-10 outline-none transition-all appearance-none text-base cursor-pointer"
+            >
+              <option value="" disabled selected>Buscando motoristas...</option>
+            </select>
+            <div
+              class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none"
+            >
+              <i class="fa-solid fa-chevron-down text-slate-400 text-sm"></i>
             </div>
-
-            <!-- Input: Nome do Motorista -->
-            <div class="text-left mb-5 relative">
-                <label class="block text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2 ml-2">Selecione seu nome</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                        <i class="fa-solid fa-user text-slate-400"></i>
-                    </div>
-                    <select id="select-motorista" class="w-full bg-slate-50/80 border border-slate-200 text-slate-800 font-bold rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block py-4 pl-12 pr-10 outline-none transition-all appearance-none text-base cursor-pointer">
-                        <option value="" disabled selected>Buscando motoristas...</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm"></i>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Input: Senha -->
-            <div class="text-left mb-8 relative">
-                <label class="block text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2 ml-2">Senha de acesso</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                        <i class="fa-solid fa-lock text-slate-400"></i>
-                    </div>
-                    <input type="password" id="input-senha" placeholder="••••••••" class="w-full bg-slate-50/80 border border-slate-200 text-slate-800 font-bold rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block py-4 pl-12 pr-4 outline-none transition-all text-base tracking-[0.2em]">
-                </div>
-            </div>
-
-            <!-- Botão de Acesso -->
-            <button onclick="fazerLogin()" class="w-full text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-2xl text-[17px] px-5 py-4 text-center transition-all shadow-lg hover:shadow-blue-600/30 active:scale-[0.97] flex items-center justify-center gap-2 h-14">
-                Entrar na Rota <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-            
-            <!-- Rodapé embutido no cartão no mobile -->
-            <div class="text-center mt-6 md:hidden">
-                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Hub TLD &copy; 2026</p>
-            </div>
+          </div>
         </div>
-        
-        <!-- Rodapé do App (Apenas Desktop) -->
-        <div class="hidden md:block text-center mt-8 relative z-10 pb-4">
-            <p class="text-[11px] text-blue-200/70 font-bold uppercase tracking-widest">Hub TLD &copy; 2026</p>
+
+        <div class="text-left mb-8 relative">
+          <label
+            class="block text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2 ml-2"
+            >Senha de acesso</label
+          >
+          <div class="relative">
+            <div
+              class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none"
+            >
+              <i class="fa-solid fa-lock text-slate-400"></i>
+            </div>
+            <input
+              type="password"
+              id="input-senha"
+              placeholder="••••••••"
+              class="w-full bg-slate-50/80 border border-slate-200 text-slate-800 font-bold rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block py-4 pl-12 pr-4 outline-none transition-all text-base tracking-[0.2em]"
+            />
+          </div>
         </div>
+
+        <button
+          onclick="fazerLogin()"
+          class="w-full text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-2xl text-[17px] px-5 py-4 text-center transition-all shadow-lg hover:shadow-blue-600/30 active:scale-[0.97] flex items-center justify-center gap-2 h-14"
+        >
+          Entrar na Rota <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+
+        <div class="text-center mt-6 md:hidden">
+          <p
+            class="text-[10px] text-slate-400 font-bold uppercase tracking-widest"
+          >
+            Hub TLD &copy; 2026
+          </p>
+        </div>
+      </div>
+
+      <div class="hidden md:block text-center mt-8 relative z-10 pb-4">
+        <p
+          class="text-[11px] text-blue-200/70 font-bold uppercase tracking-widest"
+        >
+          Hub TLD &copy; 2026
+        </p>
+      </div>
     </div>
 
     <!-- ==========================================
-         TELA DO PAINEL (APP PRINCIPAL)
+         TELA DO PAINEL
     =========================================== -->
     <div id="tela-app" class="hidden-screen">
       <header
@@ -135,9 +200,8 @@
             <i class="fa-solid fa-wifi-slash"></i> OFFLINE (Salvando no celular)
           </span>
         </div>
-        <!-- Imagem do Perfil agora puxa a foto real -->
         <img
-          src=""<
+          src=""
           id="fotoMotoristaHeader"
           class="w-14 h-14 rounded-full border-2 border-slate-200 shadow-sm object-cover bg-slate-200"
           alt="Avatar"
@@ -201,14 +265,13 @@
     <script>
       const API_WEBHOOK_N8N =
         "https://n8n.chagassilva.com/webhook/entrega_retira_roteador";
-      // COLOQUE SUA URL AQUI
       const GAS_WEBAPP_URL =
         "https://script.google.com/macros/s/AKfycbyBPHTloAYArUZ3LpT9CnAvLONCgfTBK0mtDUScaPDvD6swwa_POpPLbZQFuDhXAehNsw/exec";
 
       let dadosSessao = null;
       let pacotesDoDia = [];
       let filtroAtual = "pendentes";
-      let motoristasCadastrados = []; // Array para guardar os dados e validar a senha
+      let motoristasCadastrados = [];
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
@@ -228,9 +291,6 @@
         configurarBotoesFiltro();
       });
 
-      // ==========================================
-      // LÓGICA DE LOGIN COM SENHA
-      // ==========================================
       function verificarSessao() {
         const sessaoSalva = localStorage.getItem("sessao_motorista");
 
@@ -255,7 +315,7 @@
           .then((res) => res.json())
           .then((motoristas) => {
             if (motoristas && motoristas.length > 0) {
-              motoristasCadastrados = motoristas; // Guarda os objetos completos
+              motoristasCadastrados = motoristas;
               select.innerHTML =
                 '<option value="" disabled selected>Escolha seu nome...</option>';
               motoristas.forEach((m) => {
@@ -298,7 +358,6 @@
             timer: 2000,
           });
 
-        // Valida a senha procurando o motorista no array salvo
         const motoristaValido = motoristasCadastrados.find(
           (m) =>
             m.nome.toLowerCase() === motoristaEscolhido.toLowerCase() &&
@@ -310,7 +369,6 @@
             motoristaValido.nome.charAt(0).toUpperCase() +
             motoristaValido.nome.slice(1).toLowerCase();
 
-          // Salva o nome e a FOTO na sessão!
           dadosSessao = {
             nome: nomeFormatado,
             foto:
@@ -319,6 +377,14 @@
           };
 
           localStorage.setItem("sessao_motorista", JSON.stringify(dadosSessao));
+
+          // ---> VINCULA O CELULAR AO MOTORISTA NO ONESIGNAL <---
+          if (window.OneSignalDeferred) {
+            OneSignalDeferred.push(function (OneSignal) {
+              OneSignal.Slidedown.promptPush();
+              OneSignal.login(motoristaEscolhido.toLowerCase());
+            });
+          }
 
           Swal.fire({
             title: "Acesso Liberado!",
@@ -330,7 +396,7 @@
 
           setTimeout(() => {
             Swal.close();
-            document.getElementById("input-senha").value = ""; // Limpa o campo
+            document.getElementById("input-senha").value = "";
             verificarSessao();
           }, 800);
         } else {
@@ -350,15 +416,14 @@
           text: "Você precisará fazer login novamente para acessar a rota de hoje.",
           icon: "warning",
           showCancelButton: true,
-          confirmButtonColor: "#ef4444", // Vermelho para a ação de sair
-          cancelButtonColor: "#94a3b8", // Cinza para cancelar
+          confirmButtonColor: "#ef4444",
+          cancelButtonColor: "#94a3b8",
           confirmButtonText:
             '<i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sim, sair',
           cancelButtonText: "Cancelar",
           customClass: { popup: "rounded-xl" },
         }).then((result) => {
           if (result.isConfirmed) {
-            // Dispara o modal de carregamento idêntico ao do login
             Swal.fire({
               title: "Encerrando sessão...",
               allowOutsideClick: false,
@@ -367,10 +432,17 @@
               },
             });
 
-            // Aguarda 800ms para dar o efeito visual, limpa o cofre e recarrega
             setTimeout(() => {
               localStorage.removeItem("sessao_motorista");
               localStorage.removeItem("cache_rotas_hoje");
+
+              // ---> DESVINCULA O CELULAR NO LOGOUT <---
+              if (window.OneSignalDeferred) {
+                OneSignalDeferred.push(function (OneSignal) {
+                  OneSignal.logout();
+                });
+              }
+
               window.location.reload();
             }, 800);
           }
@@ -378,7 +450,7 @@
       }
 
       // ==========================================
-      // LÓGICA DO PAINEL DE ROTAS
+      // LÓGICA DO PAINEL DE ROTAS E N8N MANTIDA...
       // ==========================================
       function iniciarPainel() {
         if (!navigator.onLine)
@@ -392,7 +464,6 @@
 
         document.getElementById("nomeMotoristaHeader").textContent =
           dadosSessao.nome;
-        // Carrega a foto real que foi puxada do Google Sheets
         document.getElementById("fotoMotoristaHeader").src = dadosSessao.foto;
 
         buscarEntregasDoN8N();
@@ -788,7 +859,6 @@
           foto_comprovante: fotoBase64,
         };
 
-        // LÓGICA OFFLINE
         if (!navigator.onLine) {
           let fila = JSON.parse(localStorage.getItem("fila_offline") || "[]");
           fila.push(payload);
@@ -818,7 +888,6 @@
           return;
         }
 
-        // LÓGICA ONLINE
         Swal.fire({
           title: "Enviando baixa...",
           allowOutsideClick: false,
