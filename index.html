@@ -973,7 +973,14 @@
         forceTLS: true,
       });
       const channel = pusher.subscribe("pedidos-de-entregas");
+
       channel.bind("atualizar-painel", function (data) {
+        // BARREIRA DE SEGURANÇA: Se não tem sessão (não está logado), ignora o Pusher!
+        if (!dadosSessao) {
+          console.log("Pusher ignorado: Usuário na tela de login.");
+          return;
+        }
+
         let payload = typeof data === "string" ? JSON.parse(data) : data;
         if (payload.acao === "recarregar") {
           Swal.fire({
