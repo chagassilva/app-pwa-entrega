@@ -217,7 +217,7 @@
     <div class="topbar-left">
       <div class="avatar" id="top-avatar">M</div>
       <div>
-        <div class="topbar-title" id="top-title">Motorista V3 — Grupo</div>
+        <div class="topbar-title" id="top-title" onclick="toqueSecretoConfig()">Motorista V3 — Grupo</div>
         <div class="topbar-sub">
           <span class="dot-net" id="dot-net"></span>
           <span id="lbl-net">Online</span>
@@ -225,9 +225,7 @@
       </div>
     </div>
     <div style="display:flex; gap:6px;">
-      <button class="icon-btn" onclick="abrirModalConfig()" title="Configurar URL da API">
-        <span class="material-symbols-outlined">settings</span>
-      </button>
+
       <button class="icon-btn" id="btn-sync-top" onclick="sincronizarTudo()" style="display:none;" title="Atualizar e Sincronizar">
         <span class="material-symbols-outlined">sync</span>
       </button>
@@ -249,7 +247,7 @@
       <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Selecione seu perfil para carregar sua rota ordenada do dia.</div>
 
       <div id="aviso-sem-url" style="display:none; background:var(--warning-bg); color:var(--warning); padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700; margin-bottom:12px;">
-        Configure primeiro a URL do Web App GAS tocando na engrenagem no topo.
+        Servidor ainda não vinculado. Peça ao Admin o link de acesso com a URL configurada (ou toque 5x no título).
       </div>
 
       <div class="driver-grid" id="driver-grid"></div>
@@ -355,9 +353,25 @@
     var DB_VER = 1;
     var IDB = null;
 
+    // =========================================================================
+    // CONFIGURACAO FIXA DO SERVIDOR (PREENCHA UMA VEZ ANTES DO GIT PUSH)
+    // Assim o motorista abre o app e cai direto no Login, sem configurar nada!
+    // =========================================================================
+    var DEFAULT_GAS_API_URL = '';
+    var DEFAULT_PWA_API_TOKEN = '';
+
+    var _secretTaps = 0;
+    var _secretTimer = null;
+    function toqueSecretoConfig() {
+      _secretTaps++;
+      clearTimeout(_secretTimer);
+      _secretTimer = setTimeout(function () { _secretTaps = 0; }, 1600);
+      if (_secretTaps >= 5) { _secretTaps = 0; abrirModalConfig(); }
+    }
+
     var APP = {
-      apiUrl: localStorage.getItem('MOT_V3_API_URL') || '',
-      apiToken: localStorage.getItem('MOT_V3_API_TOKEN') || '',
+      apiUrl: DEFAULT_GAS_API_URL || localStorage.getItem('MOT_V3_API_URL') || '',
+      apiToken: DEFAULT_PWA_API_TOKEN || localStorage.getItem('MOT_V3_API_TOKEN') || '',
       motorista: null,
       motoristaSelLogin: '',
       listaMotoristas: [],
@@ -440,6 +454,7 @@
         APP.apiToken = qs.get('token');
         localStorage.setItem('MOT_V3_API_TOKEN', APP.apiToken);
       }
+      if (qs.get('config') === '1') { setTimeout(abrirModalConfig, 250); }
 
       atualizarStatusRede();
       window.addEventListener('online', function () {
