@@ -307,9 +307,73 @@
       100% { transform: translateX(240%); }
     }
 
+  
+    /* ==================== APP SHELL 100% MOBILE-FIRST ==================== */
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background: #E6E1D6;
+    }
+    .pwa-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      box-shadow: 0 0 42px rgba(15, 31, 54, 0.16);
+      padding-bottom: 84px;
+    }
+    @media (max-width: 520px) {
+      html, body { background: var(--bg); }
+      .pwa-shell { max-width: 100%; box-shadow: none; }
+    }
+    .pwa-shell .fc, .pwa-shell input, .pwa-shell select, .pwa-shell textarea {
+      font-size: 16px !important;
+      min-height: 46px;
+    }
+    .pwa-shell .btn {
+      min-height: 46px;
+      font-size: 14.5px;
+      border-radius: 13px;
+    }
+    .pwa-shell .btn-sm {
+      min-height: 36px;
+      font-size: 12.5px;
+    }
+    #screen-login {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 18px 14px !important;
+    }
+    #screen-app {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 14px !important;
+    }
+    .pwa-login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 10px 18px;
+    }
+    .pwa-login-brand img {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      padding: 8px;
+      object-fit: contain;
+      box-shadow: 0 10px 24px rgba(23, 45, 77, 0.14);
+      border: 2px solid rgba(181, 138, 69, 0.45);
+      margin-bottom: 10px;
+    }
+
   </style>
 </head>
 <body>
+  <div class="pwa-shell">
 
   <header class="topbar">
     <div class="topbar-left">
@@ -340,6 +404,11 @@
 
   <!-- TELA DE LOGIN DO MOTORISTA -->
   <section id="screen-login">
+    <div class="pwa-login-brand">
+      <img src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Grupo" />
+      <div style="font-size:18px; font-weight:900; color:var(--primary);">Portal do Motorista</div>
+      <div style="font-size:12.5px; color:var(--muted);">Entrega &amp; Retira • Grupo</div>
+    </div>
     <div class="card">
       <div style="font-size:18px; font-weight:900; color:var(--primary); margin-bottom:4px;">Acesso do Motorista</div>
       <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Selecione seu perfil para carregar sua rota ordenada do dia.</div>
@@ -373,6 +442,8 @@
     </div>
     <div id="lista-entregas"></div>
   </main>
+
+  </div><!-- /.pwa-shell -->
 
   <!-- MODAL BAIXA DE ENTREGA (FOTO CANHOTO + INDEXEDDB OFFLINE) -->
   <div class="modal-bg" id="modal-baixa" onclick="if(event.target===this) fecharModal('modal-baixa')">
@@ -455,6 +526,48 @@
     // CONFIGURACAO FIXA DO SERVIDOR (PREENCHA UMA VEZ ANTES DO GIT PUSH)
     // Assim o motorista abre o app e cai direto no Login, sem configurar nada!
     // =========================================================================
+    
+    // =========================================================================
+    // CONEXAO AUTOMATICA COM A PLANILHA (ABA Config_Sistema -> PWA_GAS_EXEC_URL)
+    // Basta colar a URL /exec na linha PWA_GAS_EXEC_URL da planilha!
+    // =========================================================================
+    var SHEET_CONFIG_ID = '1wcJB4z2g4HMfYdEYe0E1K1G-W0_Npy9XaeORNFtv3YE';
+    var SHEET_CONFIG_TAB = 'Config_Sistema';
+
+    async function sincronizarUrlExecDaPlanilha() {
+      if (!navigator.onLine) return APP.apiUrl;
+      try {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 4500);
+        var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_CONFIG_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(SHEET_CONFIG_TAB);
+        var resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!resp.ok) return APP.apiUrl;
+        var txt = await resp.text();
+        var match = txt.match(/setResponse\(([\s\S]*)\);?\s*$/);
+        if (!match) return APP.apiUrl;
+        var json = JSON.parse(match[1]);
+        var rows = (json && json.table && json.table.rows) || [];
+        for (var i = 0; i < rows.length; i++) {
+          var c = rows[i].c || [];
+          var chave = c[0] && c[0].v ? String(c[0].v).trim() : '';
+          var valor = c[1] && c[1].v ? String(c[1].v).trim() : '';
+          if (chave === 'PWA_GAS_EXEC_URL' && valor && valor.indexOf('http') === 0) {
+            APP.apiUrl = valor;
+            localStorage.setItem('MOT_V3_API_URL', valor);
+            return valor;
+          }
+          if (chave === 'PWA_API_TOKEN' && valor && !APP.apiToken) {
+            APP.apiToken = valor;
+            localStorage.setItem('MOT_V3_API_TOKEN', valor);
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso para localStorage ou DEFAULT_GAS_API_URL
+      }
+      return APP.apiUrl;
+    }
+
     var DEFAULT_GAS_API_URL = '';
     var DEFAULT_PWA_API_TOKEN = '';
 
@@ -564,6 +677,13 @@
 
       await abrirIndexedDB();
       await atualizarBannerFila();
+
+      abrirLoadingPwa('Conectando...', 'Buscando servidor na aba Config_Sistema');
+      try {
+        await sincronizarUrlExecDaPlanilha();
+      } finally {
+        fecharLoadingPwa();
+      }
 
       var savedMot = localStorage.getItem('MOT_V3_DRIVER');
       if (savedMot) {
