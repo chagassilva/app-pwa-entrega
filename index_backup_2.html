@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#172D4D" />
+  <title>Motorista V3 — Grupo</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <style>
+    :root {
+      --primary: #172D4D;
+      --primary-dark: #0f1f36;
+      --accent: #B58A45;
+      --accent-light: #d4af37;
+      --bg: #F4F1EA;
+      --surface: #FFFFFF;
+      --border: #E2DDD2;
+      --text: #1E293B;
+      --muted: #64748B;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --info: #1D4ED8;
+      --info-bg: #DBEAFE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .material-symbols-outlined { font-size: 20px; vertical-align: middle; }
+
+    /* HEADER */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 14px 16px;
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 4px 16px rgba(15, 31, 54, 0.25);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #fff;
+      border: 2px solid var(--accent); object-fit: cover; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 800;
+    }
+    .topbar-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { font-size: 11px; opacity: 0.82; display: flex; align-items: center; gap: 6px; }
+    .dot-net { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #4ade80; }
+    .dot-net.offline { background: #f87171; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* BANNER FILA OFFLINE */
+    #banner-fila {
+      display: none;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-bottom: 1px solid #fcd34d;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* CONTAINER */
+    .wrap { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(23, 45, 77, 0.07);
+    }
+
+    /* TELA LOGIN */
+    #screen-login { max-width: 460px; margin: 24px auto; padding: 14px; }
+    .driver-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .driver-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FAF8F4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .driver-card.selected {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(181, 138, 69, 0.25);
+    }
+    .driver-card img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+    .driver-card .d-sigla {
+      width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
+    }
+
+    /* TABS ROTA */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-weight: 700; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* CARDS DE ENTREGA */
+    .stop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(23, 45, 77, 0.08);
+    }
+    .stop-card.done { border-left-color: var(--success); opacity: 0.9; }
+    .stop-card.queued { border-left-color: var(--warning); }
+    .stop-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .stop-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 30px; height: 30px; padding: 0 8px; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 900; font-size: 13px;
+    }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .b-rota { background: var(--info-bg); color: var(--info); }
+    .b-done { background: var(--success-bg); color: var(--success); }
+    .b-queue { background: var(--warning-bg); color: var(--warning); }
+    .stop-client { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .stop-addr { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .stop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* INPUTS & BOTOES */
+    .fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .fg label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .fc {
+      width: 100%; height: 44px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 0 12px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+    }
+    .fc:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(181,138,69,0.2); }
+    .btn {
+      height: 44px; padding: 0 14px; border-radius: 11px; border: 1px solid transparent;
+      font-size: 13.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: var(--border); }
+    .btn-danger-outline { background: #fff; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { height: 34px; font-size: 12px; padding: 0 10px; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 900; background: rgba(15, 31, 54, 0.7);
+      backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 20px; border-top: 4px solid var(--accent); padding: 18px;
+    }
+    .cam-box {
+      width: 100%; min-height: 92px; border: 2px dashed var(--accent); border-radius: 14px;
+      background: #FAF6EE; color: var(--primary); font-weight: 800; font-size: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; margin-bottom: 12px;
+    }
+    .cam-preview { display: none; width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; background: #0f1f36; }
+
+    /* TOAST */
+    #toast-box { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; width: 92%; max-width: 400px; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--primary-dark); color: #fff; padding: 12px 14px; border-radius: 12px;
+      border-left: 4px solid var(--accent); font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+    .toast.success { border-left-color: #4ade80; }
+    .toast.error { border-left-color: #f87171; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="avatar" id="top-avatar">M</div>
+      <div>
+        <div class="topbar-title" id="top-title" onclick="toqueSecretoConfig()">Motorista V3 — Grupo</div>
+        <div class="topbar-sub">
+          <span class="dot-net" id="dot-net"></span>
+          <span id="lbl-net">Online</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+
+      <button class="icon-btn" id="btn-sync-top" onclick="sincronizarTudo()" style="display:none;" title="Atualizar e Sincronizar">
+        <span class="material-symbols-outlined">sync</span>
+      </button>
+      <button class="icon-btn" id="btn-logout-top" onclick="fazerLogout()" style="display:none;" title="Sair">
+        <span class="material-symbols-outlined">logout</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="banner-fila">
+    <span id="txt-fila">0 comprovante(s) salvo(s) offline aguardando envio</span>
+    <button class="btn btn-gold btn-sm" onclick="processarFilaOffline()">Enviar Agora</button>
+  </div>
+
+  <!-- TELA DE LOGIN DO MOTORISTA -->
+  <section id="screen-login">
+    <div class="card">
+      <div style="font-size:18px; font-weight:900; color:var(--primary); margin-bottom:4px;">Acesso do Motorista</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Selecione seu perfil para carregar sua rota ordenada do dia.</div>
+
+      <div id="aviso-sem-url" style="display:none; background:var(--warning-bg); color:var(--warning); padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700; margin-bottom:12px;">
+        Servidor ainda não vinculado. Peça ao Admin o link de acesso com a URL configurada (ou toque 5x no título).
+      </div>
+
+      <div class="driver-grid" id="driver-grid"></div>
+
+      <div class="fg" id="pin-wrap" style="display:none;">
+        <label>PIN (se cadastrado)</label>
+        <input id="login-pin" type="password" inputmode="numeric" class="fc" placeholder="Opcional" />
+      </div>
+
+      <button class="btn btn-gold" style="width:100%;" onclick="entrarMotorista()">
+        <span class="material-symbols-outlined">login</span> Iniciar Expediente
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA PRINCIPAL DE ROTAS -->
+  <main class="wrap" id="screen-app" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-rota" onclick="trocarAba('rota')">
+        <span class="material-symbols-outlined">local_shipping</span> Em Rota (<span id="cnt-rota">0</span>)
+      </button>
+      <button class="tab-btn" id="tab-done" onclick="trocarAba('done')">
+        <span class="material-symbols-outlined">task_alt</span> Concluídas (<span id="cnt-done">0</span>)
+      </button>
+    </div>
+    <div id="lista-entregas"></div>
+  </main>
+
+  <!-- MODAL BAIXA DE ENTREGA (FOTO CANHOTO + INDEXEDDB OFFLINE) -->
+  <div class="modal-bg" id="modal-baixa" onclick="if(event.target===this) fecharModal('modal-baixa')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <div style="font-size:16px; font-weight:900; color:var(--primary);" id="baixa-titulo">Baixar Entrega</div>
+          <div style="font-size:12px; color:var(--muted);" id="baixa-sub"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="fecharModal('modal-baixa')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <input type="file" id="baixa-input-foto" accept="image/*" capture="environment" style="display:none;" onchange="aoCapturarFotoEntrega(event)" />
+      <button type="button" class="cam-box" onclick="document.getElementById('baixa-input-foto').click()">
+        <span class="material-symbols-outlined" style="font-size:32px; color:var(--accent);">photo_camera</span>
+        <span>Fotografar Canhoto Assinado</span>
+      </button>
+      <img id="baixa-preview" class="cam-preview" alt="Prévia do Canhoto" />
+
+      <div class="fg">
+        <label>Nome de quem recebeu *</label>
+        <input id="baixa-recebedor" class="fc" placeholder="Ex: João da Silva" />
+      </div>
+      <div class="fg">
+        <label>Observação (Opcional)</label>
+        <input id="baixa-obs" class="fc" placeholder="Portaria, loja fechada, etc." />
+      </div>
+
+      <button class="btn btn-success" style="width:100%;" onclick="confirmarBaixaEntrega()">
+        <span class="material-symbols-outlined">check_circle</span> Confirmar Entrega
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL OCORRENCIA -->
+  <div class="modal-bg" id="modal-ocorrencia" onclick="if(event.target===this) fecharModal('modal-ocorrencia')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:16px; font-weight:900; color:var(--danger);">Registrar Ocorrência</div>
+        <button class="btn btn-outline btn-sm" onclick="fecharModal('modal-ocorrencia')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="fg">
+        <label>Motivo / Detalhes</label>
+        <input id="ocor-texto" class="fc" placeholder="Ex: Cliente ausente, endereço não localizado..." />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="enviarOcorrencia()">
+        <span class="material-symbols-outlined">report_problem</span> Enviar Ocorrência ao Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIG API URL -->
+  <div class="modal-bg" id="modal-config" onclick="if(event.target===this) fecharModal('modal-config')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:16px; font-weight:900; color:var(--primary);">Conexão com o Backend (GAS)</div>
+        <button class="btn btn-outline btn-sm" onclick="fecharModal('modal-config')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="fg">
+        <label>URL do Web App Implantado (/exec)</label>
+        <input id="cfg-api-url" class="fc" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="fg">
+        <label>Token PWA (se configurado em Config_Sistema)</label>
+        <input id="cfg-api-token" class="fc" placeholder="Opcional" />
+      </div>
+      <button class="btn btn-gold" style="width:100%;" onclick="salvarConfigApi()">Salvar &amp; Conectar</button>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+
+  <script>
+    // ==================== ESTADO & INDEXEDDB OFFLINE ====================
+    var DB_NAME = 'MotoristaV3_DB';
+    var DB_VER = 1;
+    var IDB = null;
+
+    // =========================================================================
+    // CONFIGURACAO FIXA DO SERVIDOR (PREENCHA UMA VEZ ANTES DO GIT PUSH)
+    // Assim o motorista abre o app e cai direto no Login, sem configurar nada!
+    // =========================================================================
+    var DEFAULT_GAS_API_URL = '';
+    var DEFAULT_PWA_API_TOKEN = '';
+
+    var _secretTaps = 0;
+    var _secretTimer = null;
+    function toqueSecretoConfig() {
+      _secretTaps++;
+      clearTimeout(_secretTimer);
+      _secretTimer = setTimeout(function () { _secretTaps = 0; }, 1600);
+      if (_secretTaps >= 5) { _secretTaps = 0; abrirModalConfig(); }
+    }
+
+    var APP = {
+      apiUrl: DEFAULT_GAS_API_URL || localStorage.getItem('MOT_V3_API_URL') || '',
+      apiToken: DEFAULT_PWA_API_TOKEN || localStorage.getItem('MOT_V3_API_TOKEN') || '',
+      motorista: null,
+      motoristaSelLogin: '',
+      listaMotoristas: [],
+      entregas: [],
+      abaAtual: 'rota',
+      entregaAtiva: null,
+      fotoBase64: '',
+      fotoMime: 'image/jpeg',
+      pusherConn: null
+    };
+
+    function abrirIndexedDB() {
+      return new Promise(function (resolve, reject) {
+        var req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('entregas_cache')) {
+            db.createObjectStore('entregas_cache', { keyPath: 'id_entrega' });
+          }
+          if (!db.objectStoreNames.contains('fila_sync')) {
+            db.createObjectStore('fila_sync', { keyPath: 'queue_id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = function (e) { IDB = e.target.result; resolve(IDB); };
+        req.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    function idbPut(storeName, obj) {
+      return new Promise(function (resolve, reject) {
+        var tx = IDB.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(obj);
+        tx.oncomplete = resolve;
+        tx.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    function idbGetAll(storeName) {
+      return new Promise(function (resolve, reject) {
+        var tx = IDB.transaction(storeName, 'readonly');
+        var req = tx.objectStore(storeName).getAll();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    function idbDelete(storeName, key) {
+      return new Promise(function (resolve, reject) {
+        var tx = IDB.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = resolve;
+        tx.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    function idbClearAndSaveEntregas(lista) {
+      return new Promise(function (resolve, reject) {
+        var tx = IDB.transaction('entregas_cache', 'readwrite');
+        var store = tx.objectStore('entregas_cache');
+        store.clear();
+        lista.forEach(function (item) { store.put(item); });
+        tx.oncomplete = resolve;
+        tx.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', async function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      // Permite configuracao 1-clique via query string (?api=...&token=...)
+      var qs = new URLSearchParams(window.location.search);
+      if (qs.get('api')) {
+        APP.apiUrl = qs.get('api');
+        localStorage.setItem('MOT_V3_API_URL', APP.apiUrl);
+      }
+      if (qs.get('token')) {
+        APP.apiToken = qs.get('token');
+        localStorage.setItem('MOT_V3_API_TOKEN', APP.apiToken);
+      }
+      if (qs.get('config') === '1') { setTimeout(abrirModalConfig, 250); }
+
+      atualizarStatusRede();
+      window.addEventListener('online', function () {
+        atualizarStatusRede();
+        toast('Conexão restabelecida! Sincronizando fila...', 'success');
+        processarFilaOffline();
+      });
+      window.addEventListener('offline', atualizarStatusRede);
+
+      await abrirIndexedDB();
+      await atualizarBannerFila();
+
+      var savedMot = localStorage.getItem('MOT_V3_DRIVER');
+      if (savedMot) {
+        try {
+          APP.motorista = JSON.parse(savedMot);
+          entrarNaTelaApp();
+          return;
+        } catch (e) {}
+      }
+
+      carregarMotoristasLogin();
+    });
+
+    function atualizarStatusRede() {
+      var on = navigator.onLine;
+      document.getElementById('dot-net').classList.toggle('offline', !on);
+      document.getElementById('lbl-net').textContent = on ? 'Online' : 'Offline (Modo Seguro)';
+    }
+
+    // ==================== CONFIG & LOGIN ====================
+    function abrirModalConfig() {
+      document.getElementById('cfg-api-url').value = APP.apiUrl;
+      document.getElementById('cfg-api-token').value = APP.apiToken;
+      document.getElementById('modal-config').classList.add('open');
+    }
+
+    function salvarConfigApi() {
+      APP.apiUrl = document.getElementById('cfg-api-url').value.trim();
+      APP.apiToken = document.getElementById('cfg-api-token').value.trim();
+      localStorage.setItem('MOT_V3_API_URL', APP.apiUrl);
+      localStorage.setItem('MOT_V3_API_TOKEN', APP.apiToken);
+      fecharModal('modal-config');
+      toast('Conexão salva!', 'success');
+      if (APP.motorista) sincronizarTudo();
+      else carregarMotoristasLogin();
+    }
+
+    async function carregarMotoristasLogin() {
+      document.getElementById('aviso-sem-url').style.display = APP.apiUrl ? 'none' : 'block';
+      var cached = localStorage.getItem('MOT_V3_DRIVERS_CACHE');
+      if (cached) {
+        try { APP.listaMotoristas = JSON.parse(cached); renderizarDriversLogin(); } catch (e) {}
+      }
+      if (!APP.apiUrl || !navigator.onLine) return;
+
+      try {
+        var url = APP.apiUrl + '?action=listar_motoristas' + (APP.apiToken ? '&token=' + encodeURIComponent(APP.apiToken) : '');
+        var r = await fetch(url);
+        var j = await r.json();
+        if (j && j.ok && j.motoristas) {
+          APP.listaMotoristas = j.motoristas;
+          localStorage.setItem('MOT_V3_DRIVERS_CACHE', JSON.stringify(j.motoristas));
+          renderizarDriversLogin();
+        }
+      } catch (e) {}
+    }
+
+    function renderizarDriversLogin() {
+      var grid = document.getElementById('driver-grid');
+      if (!APP.listaMotoristas.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:12px;">Nenhum motorista carregado.</div>';
+        return;
+      }
+      grid.innerHTML = APP.listaMotoristas.map(function (m) {
+        var sel = APP.motoristaSelLogin === m.nome ? 'selected' : '';
+        var av = m.foto
+          ? '<img src="' + esc(m.foto) + '" alt="' + esc(m.nome) + '" />'
+          : '<div class="d-sigla">' + esc(m.nome.substring(0, 2).toUpperCase()) + '</div>';
+        return '<div class="driver-card ' + sel + '" onclick="selecionarDriverLogin(\'' + esc(m.nome).replace(/'/g, "\\'") + '\')">' +
+          av + '<div style="font-weight:800;font-size:14px;color:var(--primary);">' + esc(m.nome) + '</div></div>';
+      }).join('');
+    }
+
+    function selecionarDriverLogin(nome) {
+      APP.motoristaSelLogin = nome;
+      document.getElementById('pin-wrap').style.display = 'flex';
+      renderizarDriversLogin();
+    }
+
+    async function entrarMotorista() {
+      if (!APP.apiUrl) { abrirModalConfig(); return; }
+      if (!APP.motoristaSelLogin) { toast('Selecione seu nome primeiro.', 'error'); return; }
+
+      try {
+        var res = await postGas({
+          action: 'login_motorista',
+          motorista: APP.motoristaSelLogin,
+          pin: document.getElementById('login-pin').value.trim()
+        });
+        if (!res.ok) { toast(res.error || 'Falha no login.', 'error'); return; }
+        APP.motorista = res.motorista;
+        localStorage.setItem('MOT_V3_DRIVER', JSON.stringify(res.motorista));
+        if (res.pusher) localStorage.setItem('MOT_V3_PUSHER', JSON.stringify(res.pusher));
+        if (res.onesignal_app_id) localStorage.setItem('MOT_V3_ONESIGNAL', res.onesignal_app_id);
+        entrarNaTelaApp();
+      } catch (e) {
+        toast('Sem conexão para autenticar.', 'error');
+      }
+    }
+
+    async function entrarNaTelaApp() {
+      document.getElementById('screen-login').style.display = 'none';
+      document.getElementById('screen-app').style.display = 'block';
+      document.getElementById('btn-sync-top').style.display = 'inline-flex';
+      document.getElementById('btn-logout-top').style.display = 'inline-flex';
+
+      document.getElementById('top-title').textContent = APP.motorista.nome;
+      var av = document.getElementById('top-avatar');
+      if (APP.motorista.foto) {
+        av.innerHTML = '<img src="' + esc(APP.motorista.foto) + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />';
+      } else {
+        av.textContent = APP.motorista.nome.substring(0, 2).toUpperCase();
+      }
+
+      // Carrega primeiro do IndexedDB (instantaneo mesmo offline)
+      APP.entregas = await idbGetAll('entregas_cache');
+      renderizarEntregas();
+      conectarPusherMotorista();
+      iniciarOneSignalMotorista();
+      if (navigator.onLine) sincronizarTudo();
+    }
+
+    function fazerLogout() {
+      if (APP.pusherConn) { try { APP.pusherConn.disconnect(); } catch (e) {} APP.pusherConn = null; }
+      APP.motorista = null;
+      localStorage.removeItem('MOT_V3_DRIVER');
+      document.getElementById('screen-app').style.display = 'none';
+      document.getElementById('screen-login').style.display = 'block';
+      document.getElementById('btn-sync-top').style.display = 'none';
+      document.getElementById('btn-logout-top').style.display = 'none';
+      document.getElementById('top-title').textContent = 'Motorista V3 — Grupo';
+      document.getElementById('top-avatar').textContent = 'M';
+      carregarMotoristasLogin();
+    }
+
+    // ==================== SINCRONIZACAO & FILA INDEXEDDB ====================
+    async function sincronizarTudo() {
+      await processarFilaOffline();
+      await buscarMinhasEntregas();
+    }
+
+    async function buscarMinhasEntregas() {
+      if (!APP.apiUrl || !APP.motorista || !navigator.onLine) return;
+      try {
+        var res = await postGas({ action: 'minhas_entregas', motorista: APP.motorista.nome });
+        if (res.ok && Array.isArray(res.entregas)) {
+          APP.entregas = res.entregas;
+          await idbClearAndSaveEntregas(res.entregas);
+          renderizarEntregas();
+        }
+      } catch (e) {}
+    }
+
+    async function processarFilaOffline() {
+      if (!navigator.onLine || !APP.apiUrl) return;
+      var fila = await idbGetAll('fila_sync');
+      if (!fila.length) { await atualizarBannerFila(); return; }
+
+      var enviadas = 0;
+      for (var i = 0; i < fila.length; i++) {
+        var item = fila[i];
+        try {
+          var res = await postGas(item.payload);
+          if (res && res.ok) {
+            await idbDelete('fila_sync', item.queue_id);
+            enviadas++;
+          }
+        } catch (e) { break; }
+      }
+      await atualizarBannerFila();
+      if (enviadas > 0) {
+        toast(enviadas + ' comprovante(s) sincronizado(s) com sucesso!', 'success');
+        await buscarMinhasEntregas();
+      }
+    }
+
+    async function atualizarBannerFila() {
+      var fila = await idbGetAll('fila_sync');
+      var banner = document.getElementById('banner-fila');
+      if (fila.length > 0) {
+        document.getElementById('txt-fila').textContent = fila.length + ' registro(s) salvo(s) offline aguardando envio';
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    // ==================== RENDERIZACAO DA ROTA ====================
+    function trocarAba(aba) {
+      APP.abaAtual = aba;
+      document.getElementById('tab-rota').classList.toggle('active', aba === 'rota');
+      document.getElementById('tab-done').classList.toggle('active', aba === 'done');
+      renderizarEntregas();
+    }
+
+    async function renderizarEntregas() {
+      var fila = await idbGetAll('fila_sync');
+      var filaIds = {};
+      fila.forEach(function (f) {
+        if (f.payload && f.payload.id_entrega) filaIds[f.payload.id_entrega] = true;
+      });
+
+      var emRota = APP.entregas.filter(function (e) {
+        return e.status_danfe !== 'Entregue' && e.status_danfe !== 'Retirado';
+      });
+      var concluidas = APP.entregas.filter(function (e) {
+        return e.status_danfe === 'Entregue' || e.status_danfe === 'Retirado';
+      });
+
+      document.getElementById('cnt-rota').textContent = emRota.length;
+      document.getElementById('cnt-done').textContent = concluidas.length;
+
+      var lista = APP.abaAtual === 'rota' ? emRota : concluidas;
+      var cont = document.getElementById('lista-entregas');
+      if (!lista.length) {
+        cont.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:28px;">Nenhuma entrega nesta aba.</div>';
+        return;
+      }
+
+      cont.innerHTML = lista.map(function (e) {
+        var naFila = !!filaIds[e.id_entrega];
+        var done = e.status_danfe === 'Entregue' || e.status_danfe === 'Retirado';
+        var end = [e.logradouro, e.bairro_distrito, e.municipio, e.uf].filter(Boolean).join(', ');
+        var gpsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(end || e.nome_destinatario);
+
+        var badgeHtml = naFila
+          ? '<span class="badge b-queue">Aguardando Envio (Offline)</span>'
+          : (done ? '<span class="badge b-done">' + esc(e.status_danfe) + '</span>' : '<span class="badge b-rota">Em Rota</span>');
+
+        var acoes = done || naFila
+          ? (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
+          : '<div class="stop-actions">' +
+              '<a class="btn btn-primary" target="_blank" href="' + gpsUrl + '"><span class="material-symbols-outlined">navigation</span> Abrir GPS</a>' +
+              '<button class="btn btn-gold" onclick="abrirModalBaixa(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">photo_camera</span> Baixar</button>' +
+              '<button class="btn btn-danger-outline" style="grid-column:span 2; height:36px; font-size:12px;" onclick="abrirModalOcorrencia(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">report_problem</span> Registrar Ocorrência</button>' +
+            '</div>';
+
+        return '<div class="stop-card ' + (done ? 'done' : (naFila ? 'queued' : '')) + '">' +
+          '<div class="stop-hdr">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<span class="stop-num">#' + esc(e.ordem_rota || '-') + '</span>' +
+              '<strong style="color:var(--primary);">NF ' + esc(e.numero_danfe || 'S/N') + '</strong>' +
+            '</div>' +
+            badgeHtml +
+          '</div>' +
+          '<div class="stop-client">' + esc(e.nome_destinatario || 'Destinatário') + '</div>' +
+          '<div class="stop-addr">' + esc(end || 'Endereço não informado') + (e.observacao ? '<br><em>Obs: ' + esc(e.observacao) + '</em>' : '') + '</div>' +
+          acoes +
+        '</div>';
+      }).join('');
+    }
+
+    // ==================== BAIXA DE ENTREGA & OCORRENCIA ====================
+    function abrirModalBaixa(idEntrega) {
+      APP.entregaAtiva = APP.entregas.find(function (x) { return x.id_entrega === idEntrega; });
+      if (!APP.entregaAtiva) return;
+      APP.fotoBase64 = '';
+      document.getElementById('baixa-input-foto').value = '';
+      document.getElementById('baixa-preview').style.display = 'none';
+      document.getElementById('baixa-recebedor').value = '';
+      document.getElementById('baixa-obs').value = '';
+      document.getElementById('baixa-titulo').textContent = 'Baixar NF ' + (APP.entregaAtiva.numero_danfe || '');
+      document.getElementById('baixa-sub').textContent = APP.entregaAtiva.nome_destinatario || '';
+      document.getElementById('modal-baixa').classList.add('open');
+    }
+
+    function aoCapturarFotoEntrega(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var max = 1400, w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          var cvs = document.createElement('canvas');
+          cvs.width = w; cvs.height = h;
+          cvs.getContext('2d').drawImage(img, 0, 0, w, h);
+          var url = cvs.toDataURL('image/jpeg', 0.8);
+          APP.fotoBase64 = url.split(',')[1];
+          APP.fotoMime = 'image/jpeg';
+          var prev = document.getElementById('baixa-preview');
+          prev.src = url;
+          prev.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function confirmarBaixaEntrega() {
+      var rec = document.getElementById('baixa-recebedor').value.trim();
+      if (!rec) { toast('Informe o nome de quem recebeu.', 'error'); return; }
+
+      var agora = new Date();
+      var ts = String(agora.getDate()).padStart(2, '0') + '/' +
+               String(agora.getMonth() + 1).padStart(2, '0') + '/' +
+               agora.getFullYear() + ' ' +
+               String(agora.getHours()).padStart(2, '0') + ':' +
+               String(agora.getMinutes()).padStart(2, '0');
+
+      var payload = {
+        action: 'confirmar_entrega',
+        id_entrega: APP.entregaAtiva.id_entrega,
+        motorista: APP.motorista.nome,
+        recebedor_nome: rec,
+        observacao: document.getElementById('baixa-obs').value.trim(),
+        foto_base64: APP.fotoBase64,
+        foto_mime: APP.fotoMime,
+        timestamp_offline: ts
+      };
+
+      fecharModal('modal-baixa');
+
+      if (navigator.onLine) {
+        try {
+          var res = await postGas(payload);
+          if (res && res.ok) {
+            toast('Entrega baixada com sucesso!', 'success');
+            await buscarMinhasEntregas();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // Fallback automatico para fila IndexedDB (100% offline-first)
+      await idbPut('fila_sync', { created_at: Date.now(), payload: payload });
+      await atualizarBannerFila();
+      await renderizarEntregas();
+      toast('Salvo offline no aparelho! Será enviado assim que houver sinal.', 'info');
+    }
+
+    function abrirModalOcorrencia(idEntrega) {
+      APP.entregaAtiva = APP.entregas.find(function (x) { return x.id_entrega === idEntrega; });
+      document.getElementById('ocor-texto').value = '';
+      document.getElementById('modal-ocorrencia').classList.add('open');
+    }
+
+    async function enviarOcorrencia() {
+      var obs = document.getElementById('ocor-texto').value.trim();
+      if (!obs) { toast('Descreva a ocorrência.', 'error'); return; }
+      var payload = {
+        action: 'registrar_ocorrencia',
+        id_entrega: APP.entregaAtiva.id_entrega,
+        motorista: APP.motorista.nome,
+        observacao: obs
+      };
+      fecharModal('modal-ocorrencia');
+      if (navigator.onLine) {
+        try {
+          var res = await postGas(payload);
+          if (res && res.ok) { toast('Ocorrência enviada ao Admin.', 'success'); return; }
+        } catch (e) {}
+      }
+      await idbPut('fila_sync', { created_at: Date.now(), payload: payload });
+      await atualizarBannerFila();
+      toast('Ocorrência salva offline para envio automático.', 'info');
+    }
+
+
+    function iniciarOneSignalMotorista() {
+      var appId = localStorage.getItem('MOT_V3_ONESIGNAL');
+      if (!appId || !APP.motorista) return;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.init({ appId: appId, allowLocalhostAsSecureOrigin: true });
+          await OneSignal.User.addTag('motorista', APP.motorista.nome);
+        } catch (e) {}
+      });
+    }
+
+    // ==================== PUSHER PER-DRIVER ====================
+    function conectarPusherMotorista() {
+      if (APP.pusherConn || typeof Pusher === 'undefined') return;
+      var raw = localStorage.getItem('MOT_V3_PUSHER');
+      if (!raw) return;
+      try {
+        var p = JSON.parse(raw);
+        if (!p.key || !p.channel) return;
+        APP.pusherConn = new Pusher(p.key, { cluster: p.cluster || 'sa1' });
+        var ch = APP.pusherConn.subscribe(p.channel);
+        ch.bind('nova_rota', function (d) {
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          toast('Nova rota recebida (' + (d.quantidade || '') + ' entrega(s))!', 'success');
+          buscarMinhasEntregas();
+        });
+      } catch (e) {}
+    }
+
+    // ==================== HELPERS ====================
+    async function postGas(payload) {
+      if (APP.apiToken) payload.api_token = APP.apiToken;
+      var resp = await fetch(APP.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return resp.json();
+    }
+
+    function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function toast(msg, type) {
+      var box = document.getElementById('toast-box');
+      var el = document.createElement('div');
+      el.className = 'toast ' + (type || '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3800);
+    }
+  </script>
+</body>
+</html>

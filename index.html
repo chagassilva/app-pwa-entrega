@@ -209,6 +209,104 @@
     }
     .toast.success { border-left-color: #4ade80; }
     .toast.error { border-left-color: #f87171; }
+  
+    /* ==================== LOADING CINEMATOGRÁFICO PWA ==================== */
+    .pwa-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(11, 23, 46, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: pwaFadeIn 0.22s ease;
+    }
+    .pwa-loading-overlay.active { display: flex; }
+    @keyframes pwaFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .pwa-loading-box {
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      color: #FFFFFF;
+      padding: 28px 22px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 28%, rgba(255,255,255,0.14), rgba(23,45,77,0.82));
+      border: 1px solid rgba(181, 138, 69, 0.42);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+    .pwa-loading-orbit {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-loading-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      border-top-color: #B58A45;
+      border-right-color: #3B82F6;
+      animation: pwaSpin 1s cubic-bezier(0.55, 0.2, 0.45, 0.8) infinite;
+    }
+    .pwa-loading-ring-inner {
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 2px dashed rgba(181, 138, 69, 0.55);
+      animation: pwaSpinRev 2.2s linear infinite;
+    }
+    @keyframes pwaSpin { to { transform: rotate(360deg); } }
+    @keyframes pwaSpinRev { to { transform: rotate(-360deg); } }
+    .pwa-loading-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px;
+      box-shadow: 0 0 22px rgba(181, 138, 69, 0.45);
+      animation: pwaPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pwaPulse { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.04); } }
+    .pwa-loading-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-bottom: 5px;
+    }
+    .pwa-loading-sub {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .pwa-loading-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .pwa-loading-bar > span {
+      display: block;
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #B58A45, #FDE68A, #B58A45);
+      animation: pwaSlide 1.3s ease-in-out infinite;
+    }
+    @keyframes pwaSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+
   </style>
 </head>
 <body>
@@ -546,6 +644,8 @@
     }
 
     async function entrarMotorista() {
+      abrirLoadingPwa("Entrando na rota...", "Autenticando motorista e carregando entregas");
+      try {
       if (!APP.apiUrl) { abrirModalConfig(); return; }
       if (!APP.motoristaSelLogin) { toast('Selecione seu nome primeiro.', 'error'); return; }
 
@@ -564,6 +664,8 @@
       } catch (e) {
         toast('Sem conexão para autenticar.', 'error');
       }
+    
+      } finally { fecharLoadingPwa(); }
     }
 
     async function entrarNaTelaApp() {
@@ -603,8 +705,12 @@
 
     // ==================== SINCRONIZACAO & FILA INDEXEDDB ====================
     async function sincronizarTudo() {
+      abrirLoadingPwa("Sincronizando entregas...", "Buscando atualizações e enviando fila offline");
+      try {
       await processarFilaOffline();
       await buscarMinhasEntregas();
+    
+      } finally { fecharLoadingPwa(); }
     }
 
     async function buscarMinhasEntregas() {
@@ -760,6 +866,8 @@
     }
 
     async function confirmarBaixaEntrega() {
+      abrirLoadingPwa("Finalizando entrega...", "Enviando foto do canhoto e assinatura");
+      try {
       var rec = document.getElementById('baixa-recebedor').value.trim();
       if (!rec) { toast('Informe o nome de quem recebeu.', 'error'); return; }
 
@@ -799,6 +907,8 @@
       await atualizarBannerFila();
       await renderizarEntregas();
       toast('Salvo offline no aparelho! Será enviado assim que houver sinal.', 'info');
+    
+      } finally { fecharLoadingPwa(); }
     }
 
     function abrirModalOcorrencia(idEntrega) {
@@ -808,6 +918,8 @@
     }
 
     async function enviarOcorrencia() {
+      abrirLoadingPwa("Registrando ocorrência...", "Notificando a matriz em tempo real");
+      try {
       var obs = document.getElementById('ocor-texto').value.trim();
       if (!obs) { toast('Descreva a ocorrência.', 'error'); return; }
       var payload = {
@@ -826,6 +938,8 @@
       await idbPut('fila_sync', { created_at: Date.now(), payload: payload });
       await atualizarBannerFila();
       toast('Ocorrência salva offline para envio automático.', 'info');
+    
+      } finally { fecharLoadingPwa(); }
     }
 
 
@@ -872,6 +986,19 @@
 
     function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
     function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    
+    function abrirLoadingPwa(titulo, sub) {
+      var el = document.getElementById('pwa-loading');
+      if (!el) return;
+      document.getElementById('pwa-loading-title').textContent = titulo || 'Carregando...';
+      document.getElementById('pwa-loading-sub').textContent = sub || 'Aguarde um instante';
+      el.classList.add('active');
+    }
+    function fecharLoadingPwa() {
+      var el = document.getElementById('pwa-loading');
+      if (el) el.classList.remove('active');
+    }
+
     function toast(msg, type) {
       var box = document.getElementById('toast-box');
       var el = document.createElement('div');
@@ -881,5 +1008,19 @@
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3800);
     }
   </script>
+
+  <div class="pwa-loading-overlay" id="pwa-loading">
+    <div class="pwa-loading-box">
+      <div class="pwa-loading-orbit">
+        <div class="pwa-loading-ring"></div>
+        <div class="pwa-loading-ring-inner"></div>
+        <img class="pwa-loading-logo" src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Grupo" />
+      </div>
+      <div class="pwa-loading-title" id="pwa-loading-title">Carregando...</div>
+      <div class="pwa-loading-sub" id="pwa-loading-sub">Conectando ao painel do motorista</div>
+      <div class="pwa-loading-bar"><span></span></div>
+    </div>
+  </div>
+
 </body>
 </html>
