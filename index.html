@@ -671,7 +671,15 @@
     // ==================== BOOT ====================
     window.addEventListener('DOMContentLoaded', async function () {
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        var swRefreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (swRefreshing) return;
+          swRefreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          if (reg && reg.update) reg.update();
+        }).catch(function () {});
       }
 
       // Permite configuracao 1-clique via query string (?api=...&token=...)
@@ -700,6 +708,7 @@
       abrirLoadingPwa('Conectando...', 'Buscando servidor na aba Config_Sistema');
       try {
         await sincronizarUrlExecDaPlanilha();
+        if (!localStorage.getItem('MOT_V3_DRIVER')) await carregarMotoristasLogin(false);
       } finally {
         fecharLoadingPwa();
       }
@@ -740,24 +749,42 @@
       else carregarMotoristasLogin();
     }
 
-    async function carregarMotoristasLogin() {
+    async function carregarMotoristasLogin(mostrarLoading) {
       document.getElementById('aviso-sem-url').style.display = APP.apiUrl ? 'none' : 'block';
       var cached = localStorage.getItem('MOT_V3_DRIVERS_CACHE');
       if (cached) {
         try { APP.listaMotoristas = JSON.parse(cached); renderizarDriversLogin(); } catch (e) {}
       }
-      if (!APP.apiUrl || !navigator.onLine) return;
+      if (!APP.apiUrl) return;
+      if (!navigator.onLine) {
+        if (!APP.listaMotoristas.length) {
+          document.getElementById('driver-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--warning);padding:12px;">Sem internet e sem motoristas salvos em cache.</div>';
+        }
+        return;
+      }
 
+      if (mostrarLoading) abrirLoadingPwa('Carregando equipe...', 'Buscando motoristas ativos no servidor');
       try {
-        var url = APP.apiUrl + '?action=listar_motoristas' + (APP.apiToken ? '&token=' + encodeURIComponent(APP.apiToken) : '');
-        var r = await fetch(url);
+        var url = APP.apiUrl + '?action=listar_motoristas' + (APP.apiToken ? '&token=' + encodeURIComponent(APP.apiToken) : '') + '&_t=' + Date.now();
+        var r = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
         var j = await r.json();
         if (j && j.ok && j.motoristas) {
           APP.listaMotoristas = j.motoristas;
           localStorage.setItem('MOT_V3_DRIVERS_CACHE', JSON.stringify(j.motoristas));
           renderizarDriversLogin();
+        } else {
+          var msgErr = (j && j.error) ? j.error : 'Resposta inválida do servidor.';
+          if (!APP.listaMotoristas.length) {
+            document.getElementById('driver-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;"><div style="color:var(--danger);font-size:12.5px;margin-bottom:8px;">' + esc(msgErr) + '</div><button type="button" class="btn btn-outline btn-sm" onclick="carregarMotoristasLogin(true)">Tentar Novamente</button></div>';
+          }
         }
-      } catch (e) {}
+      } catch (e) {
+        if (!APP.listaMotoristas.length) {
+          document.getElementById('driver-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;"><div style="color:var(--danger);font-size:12.5px;margin-bottom:8px;">Falha ao conectar com o servidor.</div><button type="button" class="btn btn-outline btn-sm" onclick="carregarMotoristasLogin(true)">Recarregar Motoristas</button></div>';
+        }
+      } finally {
+        if (mostrarLoading) fecharLoadingPwa();
+      }
     }
 
     function renderizarDriversLogin() {
