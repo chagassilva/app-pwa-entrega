@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'motorista-v3-shell-v2';
+const CACHE_NAME = 'motorista-v3-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,22 @@ self.addEventListener('fetch', (event) => {
       fetch(req).catch(() => new Response(JSON.stringify({ ok: false, offline: true }), {
         headers: { 'Content-Type': 'application/json' }
       }))
+    );
+    return;
+  }
+
+  // Network-first para HTML/navegacao (sempre pega atualizacao do git push quando online)
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

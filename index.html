@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#172D4D" />
   <title>Motorista V3 — Grupo</title>
   <link rel="manifest" href="./manifest.json" />
@@ -308,25 +308,44 @@
     }
 
   
-    /* ==================== APP SHELL 100% MOBILE-FIRST ==================== */
+    /* ==================== RESPONSIVIDADE TOTAL (MOBILE 100% -> DESKTOP) ==================== */
     html, body {
       width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
-      background: #E6E1D6;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
     }
     .pwa-shell {
       width: 100%;
-      max-width: 460px;
+      max-width: 100%;
       min-height: 100dvh;
-      margin: 0 auto;
+      margin: 0;
       background: var(--bg);
       position: relative;
-      box-shadow: 0 0 42px rgba(15, 31, 54, 0.16);
-      padding-bottom: 84px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     }
-    @media (max-width: 520px) {
-      html, body { background: var(--bg); }
-      .pwa-shell { max-width: 100%; box-shadow: none; }
+    .driver-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)) !important;
+      gap: 10px;
+    }
+    .stop-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+      gap: 8px;
+    }
+    @media (min-width: 768px) {
+      #screen-login {
+        max-width: 520px !important;
+        margin: 28px auto !important;
+      }
+      #screen-app {
+        max-width: 720px !important;
+        margin: 0 auto !important;
+        padding: 20px !important;
+      }
     }
     .pwa-shell .fc, .pwa-shell input, .pwa-shell select, .pwa-shell textarea {
       font-size: 16px !important;
@@ -568,8 +587,8 @@
       return APP.apiUrl;
     }
 
-    var DEFAULT_GAS_API_URL = '';
-    var DEFAULT_PWA_API_TOKEN = '';
+    var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbziuH6Glk9ZU8kR0gG8I-uiSbzslURgVfyD-X6T6E1-XgUgqsQY5SZBXIQVXU2T-NIe/exec';
+    var DEFAULT_PWA_API_TOKEN = 'tld';
 
     var _secretTaps = 0;
     var _secretTimer = null;
