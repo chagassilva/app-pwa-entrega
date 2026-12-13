@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'motorista-v3-shell-v3';
+const CACHE_NAME = 'motorista-v3-shell-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -32,12 +32,14 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com') || url.hostname.includes('onesignal.com')) {
-    event.respondWith(
-      fetch(req).catch(() => new Response(JSON.stringify({ ok: false, offline: true }), {
-        headers: { 'Content-Type': 'application/json' }
-      }))
-    );
+  // Nunca interceptar APIs externas / GAS (evita erro de redirect 302 no Chrome Android)
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('googleusercontent.com') ||
+    url.hostname.includes('docs.google.com') ||
+    url.hostname.includes('onesignal.com') ||
+    url.hostname.includes('pusher.com')
+  ) {
     return;
   }
 

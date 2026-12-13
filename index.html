@@ -773,7 +773,7 @@
           localStorage.setItem('MOT_V3_DRIVERS_CACHE', JSON.stringify(j.motoristas));
           renderizarDriversLogin();
         } else {
-          var msgErr = (j && j.error) ? j.error : 'Resposta inválida do servidor.';
+          var msgErr = (j && j.error) ? j.error : ((j && j.offline) ? 'Sem resposta do servidor (verifique a conexão).' : 'Resposta inválida do servidor.');
           if (!APP.listaMotoristas.length) {
             document.getElementById('driver-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;"><div style="color:var(--danger);font-size:12.5px;margin-bottom:8px;">' + esc(msgErr) + '</div><button type="button" class="btn btn-outline btn-sm" onclick="carregarMotoristasLogin(true)">Tentar Novamente</button></div>';
           }
