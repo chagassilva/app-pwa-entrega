@@ -587,7 +587,7 @@
       return APP.apiUrl;
     }
 
-    var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbziuH6Glk9ZU8kR0gG8I-uiSbzslURgVfyD-X6T6E1-XgUgqsQY5SZBXIQVXU2T-NIe/exec';
+    var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGhSB1P72NEDUv-iaF2RC_6xG9axPkxqLOOxN1jZfVFbezcp_7Vi1z0H9Kz1EIjASn/exec';
     var DEFAULT_PWA_API_TOKEN = 'tld';
 
     var _secretTaps = 0;
@@ -610,7 +610,9 @@
       entregaAtiva: null,
       fotoBase64: '',
       fotoMime: 'image/jpeg',
-      pusherConn: null
+      pusherConn: null,
+      gpsWatchId: null,
+      gpsLastSentTs: 0
     };
 
     function abrirIndexedDB() {
@@ -828,7 +830,8 @@
         if (res.onesignal_app_id) localStorage.setItem('MOT_V3_ONESIGNAL', res.onesignal_app_id);
         entrarNaTelaApp();
       } catch (e) {
-        toast('Sem conexão para autenticar.', 'error');
+        var detalheErr = (e && e.message) ? ' (' + e.message + ')' : '';
+        toast('Sem conexão para autenticar.' + detalheErr, 'error');
       }
     
       } finally { fecharLoadingPwa(); }
@@ -853,10 +856,12 @@
       renderizarEntregas();
       conectarPusherMotorista();
       iniciarOneSignalMotorista();
+      iniciarRastreioGpsPwa();
       if (navigator.onLine) sincronizarTudo();
     }
 
     function fazerLogout() {
+      pararRastreioGpsPwa();
       if (APP.pusherConn) { try { APP.pusherConn.disconnect(); } catch (e) {} APP.pusherConn = null; }
       APP.motorista = null;
       localStorage.removeItem('MOT_V3_DRIVER');
@@ -1137,6 +1142,61 @@
           buscarMinhasEntregas();
         });
       } catch (e) {}
+    }
+
+    // ==================== GPS EM TEMPO REAL (PWA) ====================
+    function iniciarRastreioGpsPwa() {
+      pararRastreioGpsPwa();
+      if (!navigator.geolocation || !APP.motorista || !APP.apiUrl) return;
+      try {
+        APP.gpsLastSentTs = 0;
+        APP.gpsWatchId = navigator.geolocation.watchPosition(
+          function (pos) { enviarPingGpsPwa(pos); },
+          function () { },
+          { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
+        );
+      } catch (e) { }
+    }
+
+    function pararRastreioGpsPwa() {
+      if (APP.gpsWatchId !== null && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(APP.gpsWatchId); } catch (e) { }
+      }
+      APP.gpsWatchId = null;
+    }
+
+    async function enviarPingGpsPwa(pos) {
+      if (!pos || !pos.coords || !APP.motorista || !APP.apiUrl || !navigator.onLine) return;
+      var agora = Date.now();
+      if (APP.gpsLastSentTs && (agora - APP.gpsLastSentTs) < 20000) return;
+      APP.gpsLastSentTs = agora;
+
+      var lat = Number(pos.coords.latitude).toFixed(6);
+      var lon = Number(pos.coords.longitude).toFixed(6);
+      var spd = pos.coords.speed && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) : 0;
+      var brg = pos.coords.heading && pos.coords.heading >= 0 ? Math.round(pos.coords.heading) : 0;
+      var batt = 0;
+      try {
+        if (navigator.getBattery) {
+          var b = await navigator.getBattery();
+          if (b && typeof b.level === 'number') batt = Math.round(b.level * 100);
+        }
+      } catch (e) { }
+
+      var sep = APP.apiUrl.indexOf('?') >= 0 ? '&' : '?';
+      var params = [
+        'action=gps_ping',
+        'token=' + encodeURIComponent(APP.apiToken || ''),
+        'id=' + encodeURIComponent(APP.motorista.nome || APP.motorista.id || ''),
+        'lat=' + encodeURIComponent(lat),
+        'lon=' + encodeURIComponent(lon),
+        'speed=' + encodeURIComponent(spd),
+        'bearing=' + encodeURIComponent(brg),
+        'batt=' + encodeURIComponent(batt)
+      ];
+      try {
+        fetch(APP.apiUrl + sep + params.join('&'), { method: 'GET', keepalive: true }).catch(function () { });
+      } catch (e) { }
     }
 
     // ==================== HELPERS ====================
