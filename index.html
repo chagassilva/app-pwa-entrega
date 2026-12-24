@@ -673,12 +673,6 @@
     // ==================== BOOT ====================
     window.addEventListener('DOMContentLoaded', async function () {
       if ('serviceWorker' in navigator) {
-        var swRefreshing = false;
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (swRefreshing) return;
-          swRefreshing = true;
-          window.location.reload();
-        });
         navigator.serviceWorker.register('./sw.js').then(function (reg) {
           if (reg && reg.update) reg.update();
         }).catch(function () {});
@@ -707,11 +701,14 @@
       await abrirIndexedDB();
       await atualizarBannerFila();
 
-      abrirLoadingPwa('Conectando...', 'Buscando servidor na aba Config_Sistema');
+      abrirLoadingPwa('Conectando...', 'Carregando dados do motorista...');
+      var bootSafety = setTimeout(function () { fecharLoadingPwa(); }, 5000);
       try {
         await sincronizarUrlExecDaPlanilha();
         if (!localStorage.getItem('MOT_V3_DRIVER')) await carregarMotoristasLogin(false);
+      } catch (e) {
       } finally {
+        clearTimeout(bootSafety);
         fecharLoadingPwa();
       }
 
@@ -968,9 +965,12 @@
         var end = [e.logradouro, e.bairro_distrito, e.municipio, e.uf].filter(Boolean).join(', ');
         var gpsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(end || e.nome_destinatario);
 
+        var stLabel = String(e.status_danfe || 'Pendente').trim();
+        var stLow = stLabel.toLowerCase();
+        var badgeClass = done ? 'b-done' : (stLow === 'em rota' ? 'b-rota' : 'b-queue');
         var badgeHtml = naFila
           ? '<span class="badge b-queue">Aguardando Envio (Offline)</span>'
-          : (done ? '<span class="badge b-done">' + esc(e.status_danfe) + '</span>' : '<span class="badge b-rota">Em Rota</span>');
+          : '<span class="badge ' + badgeClass + '">' + esc(stLabel) + '</span>';
 
         var acoes = done || naFila
           ? (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
