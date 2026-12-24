@@ -389,6 +389,112 @@
       margin-bottom: 10px;
     }
 
+
+    /* === MOBILE-FIRST OVERRIDES (PRO) === */
+    html, body { width: 100%; overflow-x: hidden; background: #EAE5DA; }
+    .pwa-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      box-shadow: 0 0 40px rgba(15, 31, 54, 0.14);
+      position: relative;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+    .topbar {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .gps-pill-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 12px 12px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 31, 54, 0.05);
+    }
+    .gps-pill-bar.active { display: flex; }
+    .gps-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; display: inline-block; flex-shrink: 0;
+    }
+    .gps-dot.ok { background: #16A34A; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18); }
+    .gps-dot.err { background: #DC2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15); }
+    .gps-dot.warn { background: #D97706; }
+    #screen-login { padding: 14px 12px 24px !important; }
+    .driver-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .wrap { padding: 12px 12px 0 !important; max-width: 100% !important; }
+    .tabs { display: none !important; }
+    .stop-card, .card { border-radius: 16px !important; padding: 14px !important; }
+    .stop-actions {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      margin-top: 12px !important;
+    }
+    .stop-actions .btn {
+      min-height: 46px !important;
+      font-size: 13.5px !important;
+      border-radius: 12px !important;
+      justify-content: center !important;
+    }
+    /* Floating Pill Bottom Nav */
+    .pwa-bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: rgba(23, 45, 77, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(181, 138, 69, 0.35);
+      border-radius: 999px;
+      padding: 6px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      z-index: 300;
+      box-shadow: 0 10px 30px rgba(15, 31, 54, 0.35);
+    }
+    .pwa-bottom-nav.visible { display: flex; }
+    .bnav-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      padding: 9px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .bnav-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(181, 138, 69, 0.45);
+    }
+    .bnav-btn .material-symbols-outlined { font-size: 18px; }
   </style>
 </head>
 <body>
@@ -449,6 +555,15 @@
     </div>
   </section>
 
+  <!-- STATUS GPS AO VIVO -->
+  <div class="gps-pill-bar" id="gps-pill-bar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <span class="gps-dot warn" id="gps-dot"></span>
+      <span id="gps-status-txt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Aguardando GPS...</span>
+    </div>
+    <button type="button" onclick="enviarGpsAgora()" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#172D4D;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">Enviar agora</button>
+  </div>
+
   <!-- TELA PRINCIPAL DE ROTAS -->
   <main class="wrap" id="screen-app" style="display:none;">
     <div class="tabs">
@@ -463,6 +578,22 @@
   </main>
 
   </div><!-- /.pwa-shell -->
+
+  <!-- FLOATING PILL BOTTOM NAV (MOBILE-FIRST) -->
+  <nav class="pwa-bottom-nav" id="pwa-bottom-nav">
+    <button class="bnav-btn active" id="bnav-rota" onclick="trocarAba('rota')">
+      <span class="material-symbols-outlined">local_shipping</span>
+      <span>Rota (<span id="bcnt-rota">0</span>)</span>
+    </button>
+    <button class="bnav-btn" id="bnav-done" onclick="trocarAba('done')">
+      <span class="material-symbols-outlined">task_alt</span>
+      <span>Feitas (<span id="bcnt-done">0</span>)</span>
+    </button>
+    <button class="bnav-btn" onclick="enviarGpsAgora()">
+      <span class="material-symbols-outlined">my_location</span>
+      <span>GPS</span>
+    </button>
+  </nav>
 
   <!-- MODAL BAIXA DE ENTREGA (FOTO CANHOTO + INDEXEDDB OFFLINE) -->
   <div class="modal-bg" id="modal-baixa" onclick="if(event.target===this) fecharModal('modal-baixa')">
@@ -839,6 +970,8 @@
       document.getElementById('screen-app').style.display = 'block';
       document.getElementById('btn-sync-top').style.display = 'inline-flex';
       document.getElementById('btn-logout-top').style.display = 'inline-flex';
+      var bn = document.getElementById('pwa-bottom-nav'); if (bn) bn.classList.add('visible');
+      var gb = document.getElementById('gps-pill-bar'); if (gb) gb.classList.add('active');
 
       document.getElementById('top-title').textContent = APP.motorista.nome;
       var av = document.getElementById('top-avatar');
@@ -866,6 +999,8 @@
       document.getElementById('screen-login').style.display = 'block';
       document.getElementById('btn-sync-top').style.display = 'none';
       document.getElementById('btn-logout-top').style.display = 'none';
+      var bn = document.getElementById('pwa-bottom-nav'); if (bn) bn.classList.remove('visible');
+      var gb = document.getElementById('gps-pill-bar'); if (gb) gb.classList.remove('active');
       document.getElementById('top-title').textContent = 'Motorista V3 — Grupo';
       document.getElementById('top-avatar').textContent = 'M';
       carregarMotoristasLogin();
@@ -932,6 +1067,8 @@
       APP.abaAtual = aba;
       document.getElementById('tab-rota').classList.toggle('active', aba === 'rota');
       document.getElementById('tab-done').classList.toggle('active', aba === 'done');
+      var br = document.getElementById('bnav-rota'); if (br) br.classList.toggle('active', aba === 'rota');
+      var bd = document.getElementById('bnav-done'); if (bd) bd.classList.toggle('active', aba === 'done');
       renderizarEntregas();
     }
 
@@ -951,6 +1088,8 @@
 
       document.getElementById('cnt-rota').textContent = emRota.length;
       document.getElementById('cnt-done').textContent = concluidas.length;
+      var bcr = document.getElementById('bcnt-rota'); if (bcr) bcr.textContent = ativas.length;
+      var bcd = document.getElementById('bcnt-done'); if (bcd) bcd.textContent = concluidas.length;
 
       var lista = APP.abaAtual === 'rota' ? emRota : concluidas;
       var cont = document.getElementById('lista-entregas');
@@ -1145,17 +1284,56 @@
     }
 
     // ==================== GPS EM TEMPO REAL (PWA) ====================
+    function atualizarStatusGpsUI(estado, texto) {
+      var dot = document.getElementById('gps-dot');
+      var txt = document.getElementById('gps-status-txt');
+      if (dot) dot.className = 'gps-dot ' + (estado || 'warn');
+      if (txt) txt.textContent = texto || '';
+    }
+
     function iniciarRastreioGpsPwa() {
       pararRastreioGpsPwa();
-      if (!navigator.geolocation || !APP.motorista || !APP.apiUrl) return;
+      if (!navigator.geolocation) {
+        atualizarStatusGpsUI('err', 'GPS não suportado neste aparelho');
+        return;
+      }
+      if (!APP.motorista || !APP.apiUrl) return;
+      atualizarStatusGpsUI('warn', 'Obtendo sinal GPS...');
+      APP.gpsLastSentTs = 0;
       try {
-        APP.gpsLastSentTs = 0;
+        navigator.geolocation.getCurrentPosition(
+          function (pos) { enviarPingGpsPwa(pos, true); },
+          function (err) {
+            atualizarStatusGpsUI('err', err && err.code === 1 ? 'Permissão de GPS negada' : 'Sem sinal GPS no momento');
+          },
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+        );
         APP.gpsWatchId = navigator.geolocation.watchPosition(
-          function (pos) { enviarPingGpsPwa(pos); },
+          function (pos) { enviarPingGpsPwa(pos, false); },
           function () { },
-          { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }
         );
       } catch (e) { }
+    }
+
+    function enviarGpsAgora() {
+      if (!navigator.geolocation) {
+        toast('GPS não suportado neste aparelho.', 'error');
+        return;
+      }
+      atualizarStatusGpsUI('warn', 'Enviando localização...');
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          enviarPingGpsPwa(pos, true);
+          toast('Localização enviada para a Central!', 'success');
+        },
+        function (err) {
+          var msg = err && err.code === 1 ? 'Ative a permissão de localização no navegador.' : 'Não foi possível obter o GPS agora.';
+          atualizarStatusGpsUI('err', msg);
+          toast(msg, 'error');
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+      );
     }
 
     function pararRastreioGpsPwa() {
@@ -1165,10 +1343,10 @@
       APP.gpsWatchId = null;
     }
 
-    async function enviarPingGpsPwa(pos) {
+    async function enviarPingGpsPwa(pos, forcar) {
       if (!pos || !pos.coords || !APP.motorista || !APP.apiUrl || !navigator.onLine) return;
       var agora = Date.now();
-      if (APP.gpsLastSentTs && (agora - APP.gpsLastSentTs) < 20000) return;
+      if (!forcar && APP.gpsLastSentTs && (agora - APP.gpsLastSentTs) < 15000) return;
       APP.gpsLastSentTs = agora;
 
       var lat = Number(pos.coords.latitude).toFixed(6);
@@ -1195,11 +1373,15 @@
         'batt=' + encodeURIComponent(batt)
       ];
       try {
-        fetch(APP.apiUrl + sep + params.join('&'), { method: 'GET', keepalive: true }).catch(function () { });
-      } catch (e) { }
+        fetch(APP.apiUrl + sep + params.join('&'), { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () { });
+        var hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        atualizarStatusGpsUI('ok', 'GPS ativo • ' + hhmm);
+      } catch (e) {
+        atualizarStatusGpsUI('err', 'Falha ao enviar GPS');
+      }
     }
 
-    // ==================== HELPERS ====================
+        // ==================== HELPERS ====================
     async function postGas(payload) {
       if (APP.apiToken) payload.api_token = APP.apiToken;
       var resp = await fetch(APP.apiUrl, {
