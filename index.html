@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#172D4D" />
   <title>Motorista V3 — Grupo</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" />
+  <link rel="apple-touch-icon" href="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
@@ -495,9 +497,480 @@
       box-shadow: 0 4px 12px rgba(181, 138, 69, 0.45);
     }
     .bnav-btn .material-symbols-outlined { font-size: 18px; }
+    .pwa-stepper { display: flex; gap: 4px; margin: 10px 0 4px; }
+    .pwa-step-seg { flex: 1; height: 5px; border-radius: 999px; background: #E2E8F0; }
+    .pwa-step-seg.done { background: #16A34A; }
+    .pwa-step-seg.active { background: #1D4ED8; }
+    .pwa-step-seg.warn { background: #D97706; }
+    .pwa-step-seg.err { background: #DC2626; }
+    .pwa-step-lbls { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #64748B; margin-bottom: 6px; }
+
+    /* ==================== UPGRADE ARQUITETURA-GAS-GRUPO PWA ==================== */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes orbitSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes iosSpin {
+      0% { opacity: 1; }
+      100% { opacity: 0.16; }
+    }
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.1); opacity: 0.92; }
+    }
+
+    /* Oculta completamente qualquer indicador visual de GPS para o motorista */
+    .gps-pill-bar { display: none !important; }
+
+    /* Oculta completamente qualquer indicador visual de GPS para o motorista */
+    .gps-pill-bar { display: none !important; }
+
+    /* Quando na tela de login, palco 100% full-bleed dark navy sem vazamento do .pwa-shell */
+    body.login-mode {
+      background: radial-gradient(circle at 32% 48%, #1D3962 0%, #10213A 52%, #08111F 100%) !important;
+      padding-bottom: 0 !important;
+      overflow-x: hidden;
+    }
+    body.login-mode .pwa-shell {
+      background: transparent !important;
+      padding-bottom: 0 !important;
+      min-height: 100dvh;
+    }
+    body.login-mode .topbar {
+      display: none !important;
+    }
+
+    /* === GLOBO 3D INTERATIVO DE LOGIN (COPIA 1:1 ARQUITETURA-GAS-GRUPO) === */
+    #screen-login {
+      position: relative;
+      overflow: hidden;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100dvh;
+      margin: 0 !important;
+      padding: 0 !important;
+      --login-accent-rgb: 181, 138, 69;
+      background: radial-gradient(circle at 32% 48%, #1D3962 0%, #10213A 52%, #08111F 100%);
+    }
+    #screen-login[data-login-style^="GLOBO_CLARO"] {
+      background: radial-gradient(circle at 32% 48%, #FFFFFF 0%, #F4F1EA 58%, #E6E0D3 100%);
+    }
+    #screen-login .login-layer {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: clamp(20px, 3vh, 44px) clamp(24px, 8.5vw, 190px) clamp(20px, 3vh, 44px) 24px;
+      pointer-events: none;
+    }
+    #screen-login[data-login-style$="_FULL"] .login-layer {
+      justify-content: center;
+      padding: 24px;
+    }
+    #screen-login .login-card {
+      pointer-events: auto;
+      position: relative;
+      width: clamp(340px, 28vw, 480px);
+      max-width: 92vw;
+      padding: clamp(22px, 2.4vw, 34px) clamp(20px, 2.2vw, 30px);
+      background: rgba(15, 31, 56, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 3px solid rgb(var(--login-accent-rgb));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 28px 70px rgba(3, 9, 20, 0.55);
+      color: #F8FAFC;
+      border-radius: 24px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #screen-login .login-card.flash-select { animation: loginCardPulse 0.55s ease; }
+    @keyframes loginCardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(var(--login-accent-rgb), 0.55), 0 24px 60px rgba(0, 0, 0, 0.35); }
+      55% { box-shadow: 0 0 0 11px rgba(var(--login-accent-rgb), 0.14), 0 24px 60px rgba(0, 0, 0, 0.35); }
+      100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+    }
+    .login-ambient-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 34% 50%, rgba(var(--login-accent-rgb), 0.22) 0%, rgba(var(--login-accent-rgb), 0.05) 40%, transparent 72%);
+      transition: background 0.55s ease;
+      z-index: 1;
+    }
+    .login-brand-badge {
+      position: fixed;
+      top: 20px;
+      left: 22px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      pointer-events: none;
+    }
+    .login-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgb(var(--login-accent-rgb));
+      box-shadow: 0 0 14px rgba(var(--login-accent-rgb), 0.9);
+      animation: loginPulseDot 2.2s infinite ease-in-out;
+    }
+    @keyframes loginPulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .login-brand-badge-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F8FAFC;
+    }
+    .login-brand-badge-sub {
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.72);
+      margin-top: 1px;
+    }
+    .login-globe-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .login-globe-stage:active { cursor: grabbing; }
+    #login-globe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .login-globe-nodes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .login-branch-node {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--globe-node-size, clamp(64px, 5vw, 96px));
+      height: var(--globe-node-size, clamp(64px, 5vw, 96px));
+      margin-left: calc(var(--globe-node-size, clamp(64px, 5vw, 96px)) * -0.5);
+      margin-top: calc(var(--globe-node-size, clamp(64px, 5vw, 96px)) * -0.5);
+      border-radius: 50%;
+      background: rgba(15, 31, 56, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: pointer;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .login-branch-node img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+      transition: transform 0.25s ease;
+    }
+    .login-branch-node img.logo-contain {
+      object-fit: contain;
+      padding: 6px;
+      border-radius: 0;
+    }
+    .login-branch-node .node-sigla {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FDE68A;
+      letter-spacing: 0.04em;
+    }
+    .login-branch-node:hover,
+    .login-branch-node.is-selected {
+      border-color: rgb(var(--node-rgb));
+      box-shadow: 0 0 0 4px rgba(var(--node-rgb), 0.24), 0 0 26px rgba(var(--node-rgb), 0.68);
+    }
+    .login-branch-node:hover img,
+    .login-branch-node.is-selected img { transform: scale(1.08); }
+    .login-branch-node .node-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(var(--node-rgb), 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      animation: orbitSlow 10s linear infinite;
+    }
+    .login-branch-node:hover .node-ring,
+    .login-branch-node.is-selected .node-ring { opacity: 1; }
+    .login-branch-node .node-tag {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      white-space: nowrap;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(9, 20, 38, 0.94);
+      color: #F8FAFC;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid rgba(var(--node-rgb), 0.55);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .login-branch-node:hover .node-tag,
+    .login-branch-node.is-selected .node-tag {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .login-globe-hint {
+      position: fixed;
+      bottom: 22px;
+      left: 26px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      font-size: 11.5px;
+      color: rgba(226, 232, 240, 0.78);
+      pointer-events: none;
+    }
+    .login-globe-hint strong { color: #FFFFFF; font-weight: 700; }
+
+    /* Cabecalho interno do card de login */
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .login-brand-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(var(--login-accent-rgb), 0.75);
+      box-shadow: 0 0 24px rgba(var(--login-accent-rgb), 0.30);
+    }
+    .login-brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .login-brand h2 {
+      font-size: 19px;
+      font-weight: 900;
+      color: #F8FAFC;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+    .login-brand p {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.74);
+      margin: 3px 0 0;
+    }
+
+    /* Grade de motoristas dentro do card escuro */
+    #screen-login .driver-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin: 12px 0 14px !important;
+    }
+    #screen-login .driver-card {
+      background: rgba(8, 18, 34, 0.62) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+      color: #F8FAFC !important;
+      padding: 12px 8px !important;
+      border-radius: 16px !important;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    #screen-login .driver-card .driver-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #F8FAFC !important;
+      line-height: 1.2;
+    }
+    #screen-login .driver-card img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(181, 138, 69, 0.65);
+    }
+    #screen-login .driver-card .d-sigla {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #B58A45, #172D4D);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+    #screen-login .driver-card:active { transform: scale(0.97); }
+    #screen-login .driver-card.selected {
+      background: rgba(181, 138, 69, 0.22) !important;
+      border-color: #D4AF37 !important;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+    }
+    #screen-login .driver-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D4AF37, #B58A45);
+      color: #08111F;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    #screen-login .fg label {
+      color: rgba(226, 232, 240, 0.88) !important;
+    }
+    #screen-login .fc {
+      background: rgba(8, 18, 34, 0.65) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+      color: #F8FAFC !important;
+      border-radius: 12px;
+    }
+    #screen-login .fc:focus {
+      border-color: rgb(var(--login-accent-rgb)) !important;
+      box-shadow: 0 0 0 3px rgba(var(--login-accent-rgb), 0.22) !important;
+      outline: none;
+    }
+    #screen-login .btn-login-gold {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgb(var(--login-accent-rgb)) 0%, #8C672D 100%);
+      color: #FFFFFF !important;
+      font-weight: 800;
+      font-size: 14.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(181, 138, 69, 0.36);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    #screen-login .btn-login-gold:active { transform: scale(0.98); }
+
+    @media (max-width: 920px) {
+      #screen-login .login-layer {
+        justify-content: center;
+        padding: 76px 16px 26px;
+        align-items: center;
+      }
+      .login-brand-badge { top: 14px; left: 16px; }
+      .login-globe-hint { display: none !important; }
+    }
+
+    .ios-spinner {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+    }
+    .ios-spinner span {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 4.5px;
+      height: 13px;
+      margin-left: -2.25px;
+      border-radius: 99px;
+      background: #D4AF37;
+      transform-origin: 2.25px 22px;
+      animation: iosSpin 1.05s linear infinite;
+    }
+    .ios-spinner span:nth-child(1)  { transform: rotate(0deg);   animation-delay: -0.96s; }
+    .ios-spinner span:nth-child(2)  { transform: rotate(30deg);  animation-delay: -0.87s; }
+    .ios-spinner span:nth-child(3)  { transform: rotate(60deg);  animation-delay: -0.78s; }
+    .ios-spinner span:nth-child(4)  { transform: rotate(90deg);  animation-delay: -0.69s; }
+    .ios-spinner span:nth-child(5)  { transform: rotate(120deg); animation-delay: -0.60s; }
+    .ios-spinner span:nth-child(6)  { transform: rotate(150deg); animation-delay: -0.51s; }
+    .ios-spinner span:nth-child(7)  { transform: rotate(180deg); animation-delay: -0.42s; }
+    .ios-spinner span:nth-child(8)  { transform: rotate(210deg); animation-delay: -0.33s; }
+    .ios-spinner span:nth-child(9)  { transform: rotate(240deg); animation-delay: -0.24s; }
+    .ios-spinner span:nth-child(10) { transform: rotate(270deg); animation-delay: -0.15s; }
+    .ios-spinner span:nth-child(11) { transform: rotate(300deg); animation-delay: -0.06s; }
+    .ios-spinner span:nth-child(12) { transform: rotate(330deg); animation-delay: 0s; }
+    .pwa-loading-box {
+      background: radial-gradient(circle at 50% 22%, rgba(255,255,255,0.14), rgba(15,31,56,0.9)) !important;
+      border: 1px solid rgba(181, 138, 69, 0.48) !important;
+    }
+    .pwa-loading-badge-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FDE68A;
+      margin-bottom: 14px;
+    }
+    .pwa-loading-badge-logo img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
   </style>
 </head>
-<body>
+<body class="login-mode">
+  
   <div class="pwa-shell">
 
   <header class="topbar">
@@ -527,31 +1000,62 @@
     <button class="btn btn-gold btn-sm" onclick="processarFilaOffline()">Enviar Agora</button>
   </div>
 
-  <!-- TELA DE LOGIN DO MOTORISTA -->
-  <section id="screen-login">
-    <div class="pwa-login-brand">
-      <img src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Grupo" />
-      <div style="font-size:18px; font-weight:900; color:var(--primary);">Portal do Motorista</div>
-      <div style="font-size:12.5px; color:var(--muted);">Entrega &amp; Retira • Grupo</div>
+  <!-- TELA DE LOGIN PADRAO GLOBO 3D (COPIA 1:1 ARQUITETURA-GAS-GRUPO) -->
+  <section id="screen-login" data-login-style="GLOBO_ESCURO_SPLIT">
+    <div class="login-ambient-aura"></div>
+
+    <div class="login-brand-badge">
+      <span class="login-brand-dot"></span>
+      <div>
+        <div class="login-brand-badge-title" id="login-globe-badge-title">Ecossistema do Grupo</div>
+        <div class="login-brand-badge-sub">Logística Conectada em Tempo Real</div>
+      </div>
     </div>
-    <div class="card">
-      <div style="font-size:18px; font-weight:900; color:var(--primary); margin-bottom:4px;">Acesso do Motorista</div>
-      <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Selecione seu perfil para carregar sua rota ordenada do dia.</div>
 
-      <div id="aviso-sem-url" style="display:none; background:var(--warning-bg); color:var(--warning); padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700; margin-bottom:12px;">
-        Servidor ainda não vinculado. Peça ao Admin o link de acesso com a URL configurada (ou toque 5x no título).
+    <div class="login-globe-stage" id="login-globe-stage">
+      <canvas id="login-globe-canvas"></canvas>
+      <div class="login-globe-nodes" id="login-globe-nodes"></div>
+    </div>
+
+    <div class="login-globe-hint">
+      <span>Arraste para girar o planeta</span>
+      <span>•</span>
+      <strong>Clique em um perfil</strong>
+      <span>para selecionar</span>
+    </div>
+
+    <div class="login-layer">
+      <div class="login-card" id="login-card-box">
+        <div class="login-brand">
+          <div class="login-brand-logo">
+            <img src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Logo TLD" />
+          </div>
+          <div>
+            <h2 onclick="toqueSecretoConfig()" style="cursor:pointer;">Portal do Motorista</h2>
+            <p>Entrega &amp; Retira • Grupo</p>
+          </div>
+        </div>
+
+        <div id="aviso-sem-url" style="display:none; background:rgba(217,119,6,0.2); color:#FDE68A; border:1px solid rgba(217,119,6,0.45); padding:10px 12px; border-radius:12px; font-size:12.5px; font-weight:700; margin-bottom:12px;">
+          Servidor ainda não vinculado. Peça ao Admin o link de acesso (ou toque 5x no título).
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:rgba(226,232,240,0.82);display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#D4AF37;">badge</span>
+          Selecione seu perfil para iniciar
+        </div>
+
+        <div class="driver-grid" id="driver-grid"></div>
+
+        <div class="fg" id="pin-wrap" style="display:none; margin-bottom:14px;">
+          <label><span class="material-symbols-outlined" style="font-size:14px;">lock</span> PIN (se cadastrado)</label>
+          <input id="login-pin" type="password" inputmode="numeric" class="fc" placeholder="Opcional" />
+        </div>
+
+        <button class="btn-login-gold" onclick="entrarMotorista()">
+          <span class="material-symbols-outlined">login</span> Iniciar Expediente
+        </button>
       </div>
-
-      <div class="driver-grid" id="driver-grid"></div>
-
-      <div class="fg" id="pin-wrap" style="display:none;">
-        <label>PIN (se cadastrado)</label>
-        <input id="login-pin" type="password" inputmode="numeric" class="fc" placeholder="Opcional" />
-      </div>
-
-      <button class="btn btn-gold" style="width:100%;" onclick="entrarMotorista()">
-        <span class="material-symbols-outlined">login</span> Iniciar Expediente
-      </button>
     </div>
   </section>
 
@@ -574,6 +1078,7 @@
         <span class="material-symbols-outlined">task_alt</span> Concluídas (<span id="cnt-done">0</span>)
       </button>
     </div>
+    <div id="pwa-ativa-banner" style="display:none;margin-bottom:10px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,#172D4D 0%,#0f1f36 100%);color:#FFFFFF;border-left:4px solid #B58A45;box-shadow:0 6px 18px rgba(15,31,54,0.2);"></div>
     <div id="lista-entregas"></div>
   </main>
 
@@ -589,9 +1094,9 @@
       <span class="material-symbols-outlined">task_alt</span>
       <span>Feitas (<span id="bcnt-done">0</span>)</span>
     </button>
-    <button class="bnav-btn" onclick="enviarGpsAgora()">
-      <span class="material-symbols-outlined">my_location</span>
-      <span>GPS</span>
+    <button class="bnav-btn" onclick="sincronizarTudo()">
+      <span class="material-symbols-outlined">sync</span>
+      <span>Atualizar</span>
     </button>
   </nav>
 
@@ -929,14 +1434,27 @@
           ? '<img src="' + esc(m.foto) + '" alt="' + esc(m.nome) + '" />'
           : '<div class="d-sigla">' + esc(m.nome.substring(0, 2).toUpperCase()) + '</div>';
         return '<div class="driver-card ' + sel + '" onclick="selecionarDriverLogin(\'' + esc(m.nome).replace(/'/g, "\\'") + '\')">' +
-          av + '<div style="font-weight:800;font-size:14px;color:var(--primary);">' + esc(m.nome) + '</div></div>';
+          av + '<div class="driver-name">' + esc(m.nome) + '</div></div>';
       }).join('');
+      if (typeof montarGloboPwaLogin === 'function') montarGloboPwaLogin(APP.listaMotoristas);
     }
 
-    function selecionarDriverLogin(nome) {
+    function selecionarDriverLogin(nome, clickX, clickY) {
       APP.motoristaSelLogin = nome;
       document.getElementById('pin-wrap').style.display = 'flex';
       renderizarDriversLogin();
+      if (window._loginGlobe) {
+        window._loginGlobe.marcarSelecionado(nome);
+        if (clickX !== undefined) {
+          window._loginGlobe.ripples.push({ x: clickX, y: clickY, r: 16, maxR: 140, alpha: 0.9, rgb: '181, 138, 69' });
+        }
+      }
+      var card = document.getElementById('login-card-box');
+      if (card) {
+        card.classList.remove('flash-select');
+        void card.offsetWidth;
+        card.classList.add('flash-select');
+      }
     }
 
     async function entrarMotorista() {
@@ -966,6 +1484,8 @@
     }
 
     async function entrarNaTelaApp() {
+      document.body.classList.remove('login-mode');
+      var orbOn = document.getElementById('login-ambient-orb'); if (orbOn) orbOn.style.display = 'none';
       document.getElementById('screen-login').style.display = 'none';
       document.getElementById('screen-app').style.display = 'block';
       document.getElementById('btn-sync-top').style.display = 'inline-flex';
@@ -996,7 +1516,9 @@
       APP.motorista = null;
       localStorage.removeItem('MOT_V3_DRIVER');
       document.getElementById('screen-app').style.display = 'none';
-      document.getElementById('screen-login').style.display = 'block';
+      document.body.classList.add('login-mode');
+      var orbOff = document.getElementById('login-ambient-orb'); if (orbOff) orbOff.style.display = 'block';
+      document.getElementById('screen-login').style.display = 'block'; if (typeof iniciarLoopGloboPwa === 'function') iniciarLoopGloboPwa();
       document.getElementById('btn-sync-top').style.display = 'none';
       document.getElementById('btn-logout-top').style.display = 'none';
       var bn = document.getElementById('pwa-bottom-nav'); if (bn) bn.classList.remove('visible');
@@ -1088,8 +1610,28 @@
 
       document.getElementById('cnt-rota').textContent = emRota.length;
       document.getElementById('cnt-done').textContent = concluidas.length;
-      var bcr = document.getElementById('bcnt-rota'); if (bcr) bcr.textContent = ativas.length;
+      var bcr = document.getElementById('bcnt-rota'); if (bcr) bcr.textContent = emRota.length;
       var bcd = document.getElementById('bcnt-done'); if (bcd) bcd.textContent = concluidas.length;
+
+      var bannerAtiva = document.getElementById('pwa-ativa-banner');
+      if (bannerAtiva) {
+        var ativa = emRota.find(function (x) {
+          var sl = String(x.status_danfe || '').toLowerCase();
+          return sl === 'chegando' || sl === 'em rota';
+        });
+        if (ativa && APP.abaAtual === 'rota') {
+          var sAt = String(ativa.status_danfe || '').toLowerCase();
+          var lbl = sAt === 'chegando' ? 'NO LOCAL AGORA' : 'EM ROTA PARA';
+          var cor = sAt === 'chegando' ? '#22C55E' : '#FBBF24';
+          bannerAtiva.style.display = 'block';
+          bannerAtiva.innerHTML =
+            '<div style="font-size:10px;font-weight:800;letter-spacing:0.06em;color:' + cor + ';margin-bottom:2px;">● ' + lbl + ' • NF ' + esc(ativa.numero_danfe || 'S/N') + '</div>' +
+            '<div style="font-size:14px;font-weight:800;line-height:1.25;">' + esc(ativa.nome_destinatario || 'Cliente') + '</div>' +
+            '<div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:2px;">' + esc([ativa.bairro_distrito, ativa.municipio].filter(Boolean).join(' • ')) + '</div>';
+        } else {
+          bannerAtiva.style.display = 'none';
+        }
+      }
 
       var lista = APP.abaAtual === 'rota' ? emRota : concluidas;
       var cont = document.getElementById('lista-entregas');
@@ -1106,20 +1648,39 @@
 
         var stLabel = String(e.status_danfe || 'Pendente').trim();
         var stLow = stLabel.toLowerCase();
-        var badgeClass = done ? 'b-done' : (stLow === 'em rota' ? 'b-rota' : 'b-queue');
+        var badgeClass = done ? 'b-done' : (stLow === 'chegando' ? 'b-chegando' : (stLow === 'em rota' ? 'b-rota' : 'b-queue'));
         var badgeHtml = naFila
           ? '<span class="badge b-queue">Aguardando Envio (Offline)</span>'
           : '<span class="badge ' + badgeClass + '">' + esc(stLabel) + '</span>';
 
+        var isPendente = stLow === 'pendente';
+        var isChegando = stLow === 'chegando';
+        var stepNum = done ? 4 : (isChegando ? 3 : (stLow === 'em rota' ? 2 : 1));
+        var stepCls = done ? 'done' : (stLow.indexOf('ocorr') >= 0 ? 'err' : (isChegando ? 'warn' : (stLow === 'em rota' ? 'active' : 'warn')));
+        var stepperHtml = '<div class="pwa-stepper">' +
+          [1, 2, 3, 4].map(function (n) {
+            var c = stepCls === 'err' ? (n <= 2 ? 'err' : '') : (stepNum >= 4 ? 'done' : (n < stepNum ? 'done' : (n === stepNum ? stepCls : '')));
+            return '<span class="pwa-step-seg ' + c + '"></span>';
+          }).join('') +
+        '</div><div class="pwa-step-lbls"><span>Pendente</span><span>Em Rota</span><span>Chegando</span><span>Entregue</span></div>';
+
         var acoes = done || naFila
-          ? (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
-          : '<div class="stop-actions">' +
-              '<a class="btn btn-primary" target="_blank" href="' + gpsUrl + '"><span class="material-symbols-outlined">navigation</span> Abrir GPS</a>' +
-              '<button class="btn btn-gold" onclick="abrirModalBaixa(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">photo_camera</span> Baixar</button>' +
+          ? stepperHtml + (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
+          : stepperHtml + '<div class="stop-actions">' +
+              (isPendente
+                ? '<button class="btn btn-primary" style="grid-column:span 2;background:#15803D;" onclick="iniciarSaidaEntrega(\'' + esc(e.id_entrega) + '\', \'' + gpsUrl + '\')"><span class="material-symbols-outlined">play_arrow</span> Iniciar Entrega</button>'
+                : '<a class="btn btn-primary" target="_blank" href="' + gpsUrl + '"><span class="material-symbols-outlined">directions</span> Abrir Mapa</a>'
+              ) +
+              (!isPendente && !isChegando
+                ? '<button class="btn btn-outline" style="grid-column:span 2;background:#FAF6EE;border-color:#B58A45;color:#172D4D;font-weight:800;" onclick="marcarChegandoLocal(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined" style="color:#B58A45;">location_on</span> Cheguei no Local</button>'
+                : ''
+              ) +
+              '<button class="btn btn-gold" ' + (isPendente ? 'style="grid-column:span 2;"' : '') + ' onclick="abrirModalBaixa(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">photo_camera</span> Baixar</button>' +
               '<button class="btn btn-danger-outline" style="grid-column:span 2; height:36px; font-size:12px;" onclick="abrirModalOcorrencia(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">report_problem</span> Registrar Ocorrência</button>' +
             '</div>';
 
-        return '<div class="stop-card ' + (done ? 'done' : (naFila ? 'queued' : '')) + '">' +
+        var stCardCls = done ? 'done' : (naFila ? 'queued' : (isChegando ? 'is-chegando' : (isPendente ? 'is-pendente' : 'is-emrota')));
+        return '<div class="stop-card ' + stCardCls + '">' +
           '<div class="stop-hdr">' +
             '<div style="display:flex;align-items:center;gap:8px;">' +
               '<span class="stop-num">#' + esc(e.ordem_rota || '-') + '</span>' +
@@ -1275,10 +1836,16 @@
         if (!p.key || !p.channel) return;
         APP.pusherConn = new Pusher(p.key, { cluster: p.cluster || 'sa1' });
         var ch = APP.pusherConn.subscribe(p.channel);
-        ch.bind('nova_rota', function (d) {
+        ch.bind('nova_rota', async function (d) {
           if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-          toast('Nova rota recebida (' + (d.quantidade || '') + ' entrega(s))!', 'success');
-          buscarMinhasEntregas();
+          var qtdTxt = d && d.quantidade ? (' (' + d.quantidade + ' entrega(s))') : '';
+          abrirLoadingPwa('Novas notas recebidas!', 'Atualizando sua rota' + qtdTxt + '...');
+          try {
+            await buscarMinhasEntregas();
+            toast('Nova rota recebida' + qtdTxt + '!', 'success');
+          } finally {
+            setTimeout(function () { fecharLoadingPwa(); }, 600);
+          }
         });
       } catch (e) {}
     }
@@ -1294,17 +1861,17 @@
     function iniciarRastreioGpsPwa() {
       pararRastreioGpsPwa();
       if (!navigator.geolocation) {
-        atualizarStatusGpsUI('err', 'GPS não suportado neste aparelho');
+        atualizarStatusGpsUI('err', 'Sincronização padrão ativa');
         return;
       }
       if (!APP.motorista || !APP.apiUrl) return;
-      atualizarStatusGpsUI('warn', 'Obtendo sinal GPS...');
+      atualizarStatusGpsUI('warn', 'Conectado à Central');
       APP.gpsLastSentTs = 0;
       try {
         navigator.geolocation.getCurrentPosition(
           function (pos) { enviarPingGpsPwa(pos, true); },
           function (err) {
-            atualizarStatusGpsUI('err', err && err.code === 1 ? 'Permissão de GPS negada' : 'Sem sinal GPS no momento');
+            atualizarStatusGpsUI('err', err && err.code === 1 ? 'Conectado' : 'Conectado');
           },
           { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
         );
@@ -1318,17 +1885,17 @@
 
     function enviarGpsAgora() {
       if (!navigator.geolocation) {
-        toast('GPS não suportado neste aparelho.', 'error');
+        toast('Sincronização padrão ativa.', 'error');
         return;
       }
-      atualizarStatusGpsUI('warn', 'Enviando localização...');
+      atualizarStatusGpsUI('warn', 'Sincronizando...');
       navigator.geolocation.getCurrentPosition(
         function (pos) {
           enviarPingGpsPwa(pos, true);
-          toast('Localização enviada para a Central!', 'success');
+          toast('Atualizado com a Central!', 'success');
         },
         function (err) {
-          var msg = err && err.code === 1 ? 'Ative a permissão de localização no navegador.' : 'Não foi possível obter o GPS agora.';
+          var msg = err && err.code === 1 ? 'Tente sincronizar novamente.' : 'Tente novamente em instantes.';
           atualizarStatusGpsUI('err', msg);
           toast(msg, 'error');
         },
@@ -1375,13 +1942,51 @@
       try {
         fetch(APP.apiUrl + sep + params.join('&'), { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () { });
         var hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        atualizarStatusGpsUI('ok', 'GPS ativo • ' + hhmm);
+        atualizarStatusGpsUI('ok', 'Online • ' + hhmm);
       } catch (e) {
-        atualizarStatusGpsUI('err', 'Falha ao enviar GPS');
+        atualizarStatusGpsUI('err', 'Sem conexão no momento');
       }
     }
 
-        // ==================== HELPERS ====================
+        async function iniciarSaidaEntrega(idEntrega, gpsUrl) {
+      if (!idEntrega) return;
+      // Atualiza localmente de imediato para UX instantanea
+      APP.entregas.forEach(function (item) {
+        if (item.id_entrega === idEntrega) item.status_danfe = 'Em Rota';
+      });
+      await idbClearAndSaveEntregas(APP.entregas);
+      renderizarEntregas();
+      toast('Saída registrada! Central notificada.', 'success');
+
+      if (navigator.onLine && APP.apiUrl) {
+        postGas({
+          action: 'iniciar_rota',
+          id_entrega: idEntrega,
+          motorista: (APP.motorista && APP.motorista.nome) || ''
+        }).catch(function () {});
+      }
+      if (gpsUrl) window.open(gpsUrl, '_blank');
+    }
+
+    async function marcarChegandoLocal(idEntrega) {
+      if (!idEntrega) return;
+      APP.entregas.forEach(function (item) {
+        if (item.id_entrega === idEntrega) item.status_danfe = 'Chegando';
+      });
+      await idbClearAndSaveEntregas(APP.entregas);
+      renderizarEntregas();
+      toast('Chegada registrada! Central avisada.', 'success');
+
+      if (navigator.onLine && APP.apiUrl) {
+        postGas({
+          action: 'cheguei_local',
+          id_entrega: idEntrega,
+          motorista: (APP.motorista && APP.motorista.nome) || ''
+        }).catch(function () {});
+      }
+    }
+
+    // ==================== HELPERS ====================
     async function postGas(payload) {
       if (APP.apiToken) payload.api_token = APP.apiToken;
       var resp = await fetch(APP.apiUrl, {
@@ -1415,18 +2020,407 @@
       box.appendChild(el);
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3800);
     }
+  
+    /* =========================================================================
+       MOTOR DO GLOBO 3D INTERATIVO NA TELA DE LOGIN (JS PURO • 60 FPS)
+       Copiado 1:1 de references/login_globo_3d_padrao.html (arquitetura-gas-grupo)
+       ========================================================================= */
+    function montarGloboPwaLogin(listaMotoristas) {
+      var nodesWrap = document.getElementById('login-globe-nodes');
+      var badgeTitle = document.getElementById('login-globe-badge-title');
+      if (!nodesWrap) return;
+
+      var items = Array.isArray(listaMotoristas) && listaMotoristas.length
+        ? listaMotoristas.map(function (m) { return { nome: m.nome, foto: m.foto || '', isLogo: false }; })
+        : [];
+
+      // Adiciona o no central da TLD para o globo ficar rico mesmo antes de carregar motoristas
+      var logoUrl = 'https:' + String.fromCharCode(47, 47) + 'portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png';
+      var totalMot = items.length;
+      if (totalMot < 4) {
+        items.push({ nome: 'TLD Matriz', foto: logoUrl, isLogo: true });
+      }
+      if (totalMot < 2) {
+        items.push({ nome: 'Logística Grupo', foto: '', isLogo: true });
+        items.push({ nome: 'Entregas RN', foto: '', isLogo: true });
+      }
+
+      if (badgeTitle) {
+        badgeTitle.textContent = totalMot
+          ? 'Ecossistema do Grupo • ' + totalMot + ' Motorista(s)'
+          : 'Ecossistema do Grupo • Logística';
+      }
+
+      if (!window._loginGlobe) {
+        window._loginGlobe = {
+          points: [],
+          edges: [],
+          stars: [],
+          ripples: [],
+          rotY: 0.4,
+          rotX: -0.18,
+          velY: 0.004,
+          velX: 0.0004,
+          targetTiltX: 0,
+          targetTiltY: 0,
+          isDragging: false,
+          lastMX: 0,
+          lastMY: 0,
+          hoveredIndex: -1,
+          selectedVal: '',
+          rafId: null,
+          currentCenterX: 0,
+          eventsBound: false,
+          marcarSelecionado: function (val) {
+            this.selectedVal = val || '';
+            this.points.forEach(function (p) {
+              if (p.el) p.el.classList.toggle('is-selected', p.item.nome === val);
+            });
+          }
+        };
+        for (var s = 0; s < 68; s++) {
+          var u = Math.random();
+          var v = Math.random();
+          var thetaS = 2 * Math.PI * u;
+          var phiS = Math.acos(2 * v - 1);
+          var rS = 1.05 + Math.random() * 0.62;
+          window._loginGlobe.stars.push({
+            x: rS * Math.sin(phiS) * Math.cos(thetaS),
+            y: rS * Math.cos(phiS),
+            z: rS * Math.sin(phiS) * Math.sin(thetaS),
+            size: 1 + Math.random() * 2.0,
+            alpha: 0.18 + Math.random() * 0.50
+          });
+        }
+      }
+
+      var g = window._loginGlobe;
+      nodesWrap.innerHTML = '';
+      g.points = [];
+      g.edges = [];
+
+      var total = items.length;
+      var goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      items.forEach(function (it, i) {
+        var y = total === 1 ? 0 : (1 - (i / (total - 1)) * 1.56 - 0.22);
+        var radiusAtY = Math.sqrt(Math.max(0.05, 1 - y * y));
+        var theta = goldenAngle * i;
+        var x = Math.cos(theta) * radiusAtY;
+        var z = Math.sin(theta) * radiusAtY;
+        var rgb = it.isLogo ? '29, 78, 216' : '181, 138, 69';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'login-branch-node';
+        if (it.nome === APP.motoristaSelLogin) btn.classList.add('is-selected');
+        btn.style.setProperty('--node-rgb', rgb);
+        btn.setAttribute('aria-label', 'Selecionar ' + it.nome);
+
+        var ring = document.createElement('span');
+        ring.className = 'node-ring';
+        btn.appendChild(ring);
+
+        if (it.foto) {
+          var img = document.createElement('img');
+          img.src = it.foto;
+          img.alt = it.nome;
+          if (it.isLogo) img.className = 'logo-contain';
+          img.loading = 'eager';
+          btn.appendChild(img);
+        } else {
+          var sig = document.createElement('span');
+          sig.className = 'node-sigla';
+          sig.textContent = String(it.nome || 'M').slice(0, 2).toUpperCase();
+          btn.appendChild(sig);
+        }
+
+        var tag = document.createElement('span');
+        tag.className = 'node-tag';
+        tag.textContent = it.nome;
+        btn.appendChild(tag);
+
+        btn.addEventListener('mouseenter', function () { g.hoveredIndex = i; });
+        btn.addEventListener('mouseleave', function () { if (g.hoveredIndex === i) g.hoveredIndex = -1; });
+        if (!it.isLogo) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            selecionarDriverLogin(it.nome, ev.clientX, ev.clientY);
+          });
+        }
+
+        nodesWrap.appendChild(btn);
+        g.points.push({ x: x, y: y, z: z, item: it, el: btn, sx: 0, sy: 0, sz: 0 });
+      });
+
+      for (var i = 0; i < g.points.length; i++) {
+        var dists = [];
+        for (var j = 0; j < g.points.length; j++) {
+          if (i === j) continue;
+          var dx = g.points[i].x - g.points[j].x;
+          var dy = g.points[i].y - g.points[j].y;
+          var dz = g.points[i].z - g.points[j].z;
+          dists.push({ j: j, d: Math.hypot(dx, dy, dz) });
+        }
+        dists.sort(function (a, b) { return a.d - b.d; });
+        dists.slice(0, 2).forEach(function (dItem) {
+          if (i < dItem.j) g.edges.push({ a: i, b: dItem.j, phase: Math.random() });
+        });
+      }
+
+      if (!g.eventsBound) {
+        g.eventsBound = true;
+        var stage = document.getElementById('login-globe-stage');
+        if (stage) {
+          stage.addEventListener('pointerdown', function (e) {
+            if (e.target.closest('.login-branch-node')) return;
+            g.isDragging = true;
+            g.lastMX = e.clientX;
+            g.lastMY = e.clientY;
+          });
+        }
+        window.addEventListener('pointermove', function (e) {
+          var vl = document.getElementById('screen-login');
+          if (!vl || vl.style.display === 'none') return;
+          var nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          var ny = (e.clientY / window.innerHeight - 0.5) * 2;
+          g.targetTiltY = nx * 0.0032;
+          g.targetTiltX = ny * 0.0020;
+          if (g.isDragging) {
+            var dx = e.clientX - g.lastMX;
+            var dy = e.clientY - g.lastMY;
+            g.rotY += dx * 0.0062;
+            g.rotX = Math.max(-1.0, Math.min(1.0, g.rotX + dy * 0.0062));
+            g.velY = dx * 0.0024;
+            g.velX = dy * 0.0018;
+            g.lastMX = e.clientX;
+            g.lastMY = e.clientY;
+          }
+        });
+        window.addEventListener('pointerup', function () { g.isDragging = false; });
+      }
+
+      iniciarLoopGloboPwa();
+    }
+
+    function iniciarLoopGloboPwa() {
+      var g = window._loginGlobe;
+      var canvas = document.getElementById('login-globe-canvas');
+      var viewLogin = document.getElementById('screen-login');
+      if (!g || !canvas || !viewLogin) return;
+      if (g.rafId) return;
+
+      var ctx = canvas.getContext('2d');
+      var W = 0;
+      var H = 0;
+
+      function syncSize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var nw = window.innerWidth;
+        var nh = window.innerHeight;
+        if (nw !== W || nh !== H) {
+          W = nw;
+          H = nh;
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (!g.currentCenterX) g.currentCenterX = W < 920 ? W * 0.5 : W * 0.32;
+        }
+      }
+
+      function rot3D(x, y, z, rx, ry) {
+        var cosY = Math.cos(ry);
+        var sinY = Math.sin(ry);
+        var x1 = x * cosY - z * sinY;
+        var z1 = x * sinY + z * cosY;
+        var cosX = Math.cos(rx);
+        var sinX = Math.sin(rx);
+        return { x: x1, y: y * cosX - z1 * sinX, z: y * sinX + z1 * cosX };
+      }
+
+      function frame(time) {
+        var visivel = viewLogin.style.display !== 'none';
+        if (!visivel) {
+          g.rafId = null;
+          return;
+        }
+
+        syncSize();
+        ctx.clearRect(0, 0, W, H);
+
+        var isMobile = W < 920;
+        var isUltrawide = W >= 2000;
+        var desiredCX = isMobile ? W * 0.5 : (isUltrawide ? W * 0.35 : W * 0.32);
+        g.currentCenterX += (desiredCX - g.currentCenterX) * 0.09;
+        var cx = g.currentCenterX;
+        var cy = isMobile ? H * 0.44 : H * 0.51;
+        var radius = Math.max(145, Math.min(W * (isMobile ? 0.38 : 0.26), H * 0.40, 420));
+        var dynNodePx = Math.round(Math.max(58, Math.min(96, radius * 0.265)));
+        viewLogin.style.setProperty('--globe-node-size', dynNodePx + 'px');
+        var perspective = radius * 3.1;
+
+        if (!g.isDragging) {
+          var slowFactor = g.hoveredIndex !== -1 ? 0.14 : 1;
+          var baseSpeed = 0.0036 + g.targetTiltY;
+          g.velY += (baseSpeed * slowFactor - g.velY) * 0.04;
+          g.velX += (g.targetTiltX * slowFactor - g.velX) * 0.04;
+          g.rotY += g.velY;
+          g.rotX = Math.max(-0.75, Math.min(0.75, g.rotX + g.velX));
+        }
+
+        var accentRgb = '181, 138, 69';
+        var lineRgb = '255, 255, 255';
+
+        var grad = ctx.createRadialGradient(cx - radius * 0.22, cy - radius * 0.22, radius * 0.1, cx, cy, radius * 1.15);
+        grad.addColorStop(0, 'rgba(' + accentRgb + ', 0.20)');
+        grad.addColorStop(0.65, 'rgba(' + lineRgb + ', 0.04)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(' + accentRgb + ', 0.30)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (var m = 0; m < 8; m++) {
+          var angle = (m / 8) * Math.PI;
+          ctx.beginPath();
+          for (var s = 0; s <= 44; s++) {
+            var phi = (s / 44) * Math.PI * 2;
+            var rm = rot3D(Math.sin(phi) * Math.cos(angle), Math.cos(phi), Math.sin(phi) * Math.sin(angle), g.rotX, g.rotY);
+            var scm = perspective / (perspective - rm.z * radius);
+            var sxm = cx + rm.x * radius * scm;
+            var sym = cy + rm.y * radius * scm;
+            if (s === 0) ctx.moveTo(sxm, sym);
+            else ctx.lineTo(sxm, sym);
+          }
+          ctx.strokeStyle = 'rgba(' + lineRgb + ', 0.08)';
+          ctx.stroke();
+        }
+
+        [-0.55, 0, 0.55].forEach(function (lat) {
+          var rLat = Math.sqrt(1 - lat * lat);
+          ctx.beginPath();
+          for (var s = 0; s <= 52; s++) {
+            var th = (s / 52) * Math.PI * 2;
+            var rl = rot3D(Math.cos(th) * rLat, lat, Math.sin(th) * rLat, g.rotX, g.rotY);
+            var scl = perspective / (perspective - rl.z * radius);
+            var sxl = cx + rl.x * radius * scl;
+            var syl = cy + rl.y * radius * scl;
+            if (s === 0) ctx.moveTo(sxl, syl);
+            else ctx.lineTo(sxl, syl);
+          }
+          ctx.strokeStyle = lat === 0 ? 'rgba(' + accentRgb + ', 0.28)' : 'rgba(' + lineRgb + ', 0.08)';
+          ctx.stroke();
+        });
+
+        g.stars.forEach(function (st) {
+          var rs = rot3D(st.x, st.y, st.z, g.rotX * 0.7, g.rotY * 0.6);
+          var scs = perspective / (perspective - rs.z * radius);
+          var sxs = cx + rs.x * radius * scs;
+          var sys = cy + rs.y * radius * scs;
+          var a = Math.max(0.05, Math.min(0.62, st.alpha * (0.4 + (rs.z + 1.5) * 0.3)));
+          ctx.fillStyle = 'rgba(' + lineRgb + ', ' + a.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(sxs, sys, st.size * scs * 0.68, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        g.points.forEach(function (p) {
+          var rp = rot3D(p.x, p.y, p.z, g.rotX, g.rotY);
+          var scp = perspective / (perspective - rp.z * radius);
+          p.sx = cx + rp.x * radius * scp;
+          p.sy = cy + rp.y * radius * scp;
+          p.sz = rp.z;
+        });
+
+        var tSec = time * 0.0005;
+        g.edges.forEach(function (edge) {
+          var a = g.points[edge.a];
+          var b = g.points[edge.b];
+          if (!a || !b) return;
+          var avgZ = (a.sz + b.sz) * 0.5;
+          var alpha = Math.max(0.06, (avgZ + 1.1) * 0.22);
+          var mx = (a.sx + b.sx) * 0.5;
+          var my = (a.sy + b.sy) * 0.5;
+          var ctrlX = cx + (mx - cx) * 1.08;
+          var ctrlY = cy + (my - cy) * 1.08;
+
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, b.sx, b.sy);
+          ctx.strokeStyle = 'rgba(' + accentRgb + ', ' + alpha.toFixed(2) + ')';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          var u = (tSec + edge.phase) % 1;
+          var inv = 1 - u;
+          var px = inv * inv * a.sx + 2 * inv * u * ctrlX + u * u * b.sx;
+          var py = inv * inv * a.sy + 2 * inv * u * ctrlY + u * u * b.sy;
+          ctx.fillStyle = 'rgba(' + accentRgb + ', ' + Math.min(0.95, alpha * 2.4).toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        g.points.forEach(function (p, idx) {
+          if (!p.el) return;
+          var depthNorm = (p.sz + 1) * 0.5;
+          var isFocus = g.hoveredIndex === idx || p.item.nome === g.selectedVal;
+          var nodeScale = (0.58 + depthNorm * 0.54) * (isFocus ? 1.18 : 1);
+          var opacity = isFocus ? 1 : (0.28 + depthNorm * 0.72);
+          var zIdx = isFocus ? 45 : Math.round(10 + depthNorm * 25);
+
+          p.el.style.transform = 'translate3d(' + p.sx.toFixed(1) + 'px, ' + p.sy.toFixed(1) + 'px, 0) scale(' + nodeScale.toFixed(3) + ')';
+          p.el.style.opacity = opacity.toFixed(3);
+          p.el.style.zIndex = String(zIdx);
+          p.el.style.filter = (depthNorm < 0.35 && !isFocus) ? 'blur(0.7px)' : 'none';
+        });
+
+        for (var rIdx = g.ripples.length - 1; rIdx >= 0; rIdx--) {
+          var rp = g.ripples[rIdx];
+          rp.r += 5.5;
+          rp.alpha *= 0.93;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(' + rp.rgb + ', ' + rp.alpha.toFixed(2) + ')';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          if (rp.alpha < 0.03 || rp.r > rp.maxR) g.ripples.splice(rIdx, 1);
+        }
+
+        g.rafId = requestAnimationFrame(frame);
+      }
+
+      g.rafId = requestAnimationFrame(frame);
+    }
+
+    // Inicializa o Globo 3D logo no boot se a tela de login estiver visivel
+    window.addEventListener('DOMContentLoaded', function () {
+      var sl = document.getElementById('screen-login');
+      if (sl && sl.style.display !== 'none') {
+        montarGloboPwaLogin(window.APP && APP.listaMotoristas ? APP.listaMotoristas : []);
+      }
+    });
+
   </script>
 
   <div class="pwa-loading-overlay" id="pwa-loading">
     <div class="pwa-loading-box">
-      <div class="pwa-loading-orbit">
-        <div class="pwa-loading-ring"></div>
-        <div class="pwa-loading-ring-inner"></div>
-        <img class="pwa-loading-logo" src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Grupo" />
+      <div class="pwa-loading-badge-logo">
+        <img src="https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png" alt="Grupo" />
+        <span>Grupo • Entrega &amp; Retira</span>
+      </div>
+      <div class="ios-spinner" aria-label="Carregando">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
       </div>
       <div class="pwa-loading-title" id="pwa-loading-title">Carregando...</div>
       <div class="pwa-loading-sub" id="pwa-loading-sub">Conectando ao painel do motorista</div>
-      <div class="pwa-loading-bar"><span></span></div>
     </div>
   </div>
 
