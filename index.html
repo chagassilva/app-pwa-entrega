@@ -1152,6 +1152,171 @@
       cursor: pointer;
     }
 
+  
+    /* === MODULO FROTA V2 NO PWA === */
+    #pwa-frota-wrap { display: none; }
+    .frota-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #E9E4D8;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .frota-sub-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 4px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .frota-sub-btn.active {
+      background: #172D4D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(23, 45, 77, 0.24);
+    }
+    .frota-sub-btn .material-symbols-outlined { font-size: 16px; }
+    .frota-qr-badge {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FAF6EE;
+      border: 1.5px solid #B58A45;
+      color: #172D4D;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .frota-qr-badge.visible { display: flex; }
+    .frota-km-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .frota-km-row .fc { flex: 1; }
+    .btn-cam-km {
+      width: 46px;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: #172D4D;
+      color: #D4AF37;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(23, 45, 77, 0.22);
+    }
+    .btn-cam-km:active { transform: scale(0.95); }
+    .frota-locked {
+      background: #E2E8F0 !important;
+      color: #172D4D !important;
+      font-weight: 800 !important;
+    }
+    .frota-info-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .frota-nfe-chip {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #172D4D;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .frota-photo-ok {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #15803D;
+      margin-top: 4px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+  
+    .fg-maf label { color: #b91c1c !important; font-weight: 800; }
+    .fc-maf { border-color: #f87171 !important; background: #fef2f2 !important; color: #7f1d1d !important; }
+    .fc-maf:focus { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220,38,38,0.14) !important; }
+    .fc-money { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  
+    /* ==================== FROTA ROTA INTELIGENTE ==================== */
+    .frota-rota-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .frota-btn-ret {
+      border: 1px solid #B58A45;
+      background: #FAF6EE;
+      color: #172D4D;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .frota-btn-ret:active { transform: scale(0.96); }
+    .frota-chips-srv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .frota-chip-srv {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .frota-chip-srv.active, .frota-chip-srv:active {
+      background: #172D4D;
+      color: #F4F1EA;
+      border-color: #172D4D;
+    }
+
   </style>
 </head>
 <body class="login-mode">
@@ -1234,7 +1399,7 @@
 
         <div class="fg" id="pin-wrap" style="display:none; margin-bottom:14px;">
           <label><span class="material-symbols-outlined" style="font-size:14px;">lock</span> PIN (se cadastrado)</label>
-          <input id="login-pin" type="password" inputmode="numeric" class="fc" placeholder="Opcional" />
+          <input id="login-pin" type="password" inputmode="numeric" class="fc" autocomplete="current-password" placeholder="Opcional" />
         </div>
 
         <button class="btn-login-gold" onclick="entrarMotorista()">
@@ -1265,7 +1430,199 @@
     </div>
     <div id="pwa-ativa-banner" style="display:none;margin-bottom:10px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,#172D4D 0%,#0f1f36 100%);color:#FFFFFF;border-left:4px solid #B58A45;box-shadow:0 6px 18px rgba(15,31,54,0.2);"></div>
     <div id="lista-entregas"></div>
+
+    <!-- MODULO FROTA V2 INTEGRADO (SAIDA / ABASTECER / CHEGADA + OCR N8N + QR CODE) -->
+    <div id="pwa-frota-wrap">
+      <div class="frota-qr-badge" id="frota-qr-badge">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="color:#B58A45;font-size:18px;">qr_code_scanner</span>
+          <span id="frota-qr-txt">Veículo travado via QR Code</span>
+        </span>
+        <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;min-height:28px;" onclick="destravarPlacaFrota()">Trocar</button>
+      </div>
+
+      <div class="frota-subtabs">
+        <button type="button" class="frota-sub-btn active" id="fsub-saida" onclick="trocarSubAbaFrota('saida')">
+          <span class="material-symbols-outlined">local_shipping</span> Saída
+        </button>
+        <button type="button" class="frota-sub-btn" id="fsub-abastecer" onclick="trocarSubAbaFrota('abastecer')">
+          <span class="material-symbols-outlined">local_gas_station</span> Abastecer
+        </button>
+        <button type="button" class="frota-sub-btn" id="fsub-chegada" onclick="trocarSubAbaFrota('chegada')">
+          <span class="material-symbols-outlined">flag</span> Chegada
+        </button>
+      </div>
+
+      <input type="file" id="frota-input-cam" accept="image/*" capture="environment" style="display:none;" onchange="aoCapturarFotoPainelFrota(event)" />
+
+      <!-- SAIDA -->
+      <div class="card" id="frota-card-saida">
+        <div style="font-size:16px;font-weight:900;color:var(--primary);display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+          <span class="material-symbols-outlined" style="color:#B58A45;">local_shipping</span> Registrar Saída
+        </div>
+
+        <div class="frota-nfe-chip" id="frota-nfe-auto-chip" style="display:none;">
+          <span id="frota-nfe-auto-txt">NFs da rota carregadas</span>
+          <button type="button" style="border:none;background:none;color:#B58A45;font-weight:800;font-size:11px;cursor:pointer;" onclick="preencherNfesDaRotaFrota()">Recarregar</button>
+        </div>
+
+        <div class="fg">
+          <label>Placa do Veículo *</label>
+          <select id="fr-placa" class="fc" onchange="localStorage.setItem('MOT_V3_PLACA', this.value); aplicarEncadeamentoPlacaFrota();">
+            <option value="">Carregando frota...</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Filial de Registro</label>
+          <select id="fr-filial" class="fc" onchange="localStorage.setItem('MOT_V3_FILIAL_REG', this.value)">
+            <option value="">Selecione...</option>
+          </select>
+        </div>
+        <div class="frota-rota-hdr">
+          <span style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.03em;">Rota da Viagem (Clientes &amp; Filiais)</span>
+          <button type="button" class="frota-btn-ret" onclick="aplicarRetornoBaseFrota()">
+            <span class="material-symbols-outlined" style="font-size:13px;">undo</span> Retorno
+          </button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="fg">
+            <label>Origem *</label>
+            <select id="fr-origem" class="fc" onchange="localStorage.setItem('MOT_V3_ORIGEM', this.value)">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Destino *</label>
+            <select id="fr-destino" class="fc" onchange="localStorage.setItem('MOT_V3_DESTINO', this.value)">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg">
+          <label>KM Saída * (Foto ou digite)</label>
+          <div class="frota-km-row">
+            <input id="fr-km-saida" type="number" inputmode="numeric" class="fc" placeholder="Ex: 124500" />
+            <button type="button" class="btn-cam-km" onclick="abrirCameraKmFrota('saida')" title="Ler painel com IA">
+              <span class="material-symbols-outlined">photo_camera</span>
+            </button>
+          </div>
+          <div class="frota-photo-ok" id="fr-foto-saida-ok"><span class="material-symbols-outlined" style="font-size:15px;">check_circle</span> Foto do painel anexada</div>
+        </div>
+        <div class="fg">
+          <label>NFE <span style="font-weight:500;color:#64748b;">(Notas Padrão TLD)</span></label>
+          <input id="fr-nfes" class="fc" placeholder="Nº Notas TLD (ex: 5832 / 5837)" />
+        </div>
+        <div class="fg fg-maf">
+          <label style="display:flex;align-items:center;gap:4px;">
+            <span class="material-symbols-outlined" style="font-size:15px;">warning</span>
+            NFE MAF (Notas Prioritárias)
+          </label>
+          <input id="fr-nfe-maf" class="fc fc-maf" placeholder="Nº Notas MAF" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="fg">
+            <label>Valor NFE (R$ Padrão)</label>
+            <input id="fr-valor-nfes" type="text" inputmode="numeric" class="fc fc-money" placeholder="R$ 0,00" oninput="mascaraMoedaPwa(this)" />
+          </div>
+          <div class="fg fg-maf">
+            <label>Valor NFE MAF (R$ Priorit.)</label>
+            <input id="fr-valor-maf" type="text" inputmode="numeric" class="fc fc-maf fc-money" placeholder="R$ 0,00" oninput="mascaraMoedaPwa(this)" />
+          </div>
+        </div>
+        <div class="fg">
+          <label>Descrição Serviço</label>
+          <input id="fr-servico" class="fc" value="Entrega" placeholder="Ex: Entrega / Reposição / Coleta" oninput="sincronizarChipsServicoFrota()" />
+          <div class="frota-chips-srv" id="frota-chips-srv">
+            <button type="button" class="frota-chip-srv active" onclick="selecionarChipServicoFrota('Entrega')">Entrega</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Reposição')">Reposição</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Coleta')">Coleta</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Transferência')">Transferência</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Almoço')">Almoço</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Hotel')">Hotel</button>
+            <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Assistência')">Assistência</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" style="width:100%;" onclick="enviarSaidaFrota()">
+          <span class="material-symbols-outlined">play_arrow</span> Gravar Saída
+        </button>
+      </div>
+
+      <!-- ABASTECER -->
+      <div class="card" id="frota-card-abastecer" style="display:none;">
+        <div style="font-size:16px;font-weight:900;color:var(--primary);display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+          <span class="material-symbols-outlined" style="color:#D97706;">local_gas_station</span> Registrar Abastecimento
+        </div>
+        <div class="fg">
+          <label>Viagem em Aberto *</label>
+          <select id="fr-abast-viagem" class="fc"><option value="">Carregando...</option></select>
+        </div>
+        <div class="fg">
+          <label>KM do Posto * (Foto ou digite)</label>
+          <div class="frota-km-row">
+            <input id="fr-abast-km" type="number" inputmode="numeric" class="fc" placeholder="Ex: 124620" />
+            <button type="button" class="btn-cam-km" onclick="abrirCameraKmFrota('abastecer')" title="Ler painel com IA">
+              <span class="material-symbols-outlined">photo_camera</span>
+            </button>
+          </div>
+          <div class="frota-photo-ok" id="fr-foto-abast-ok"><span class="material-symbols-outlined" style="font-size:15px;">check_circle</span> Foto anexada</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="fg">
+            <label>Valor Total (R$) *</label>
+            <input id="fr-abast-valor" type="text" inputmode="numeric" class="fc fc-money" placeholder="R$ 0,00" oninput="mascaraMoedaPwa(this)" />
+          </div>
+          <div class="fg">
+            <label>Litros *</label>
+            <input id="fr-abast-litros" type="text" inputmode="decimal" class="fc" placeholder="Ex: 45,5" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;background:#D97706;" onclick="enviarAbastecimentoFrota()">
+          <span class="material-symbols-outlined">save</span> Salvar Abastecimento
+        </button>
+      </div>
+
+      <!-- CHEGADA -->
+      <div class="card" id="frota-card-chegada" style="display:none;">
+        <div style="font-size:16px;font-weight:900;color:var(--primary);display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+          <span class="material-symbols-outlined" style="color:#15803D;">flag</span> Finalizar Viagem (Chegada)
+        </div>
+        <div class="fg">
+          <label>Viagem em Aberto *</label>
+          <select id="fr-cheg-viagem" class="fc" onchange="atualizarAvisoKmSaidaFrota()"><option value="">Carregando...</option></select>
+        </div>
+        <div class="frota-info-box" id="fr-info-km-saida">
+          <span class="material-symbols-outlined" style="font-size:16px;">info</span>
+          <span id="fr-info-km-txt">KM de saída: 0</span>
+        </div>
+        <div class="fg">
+          <label>KM Chegada * (Foto ou digite)</label>
+          <div class="frota-km-row">
+            <input id="fr-cheg-km" type="number" inputmode="numeric" class="fc" placeholder="Ex: 124780" />
+            <button type="button" class="btn-cam-km" onclick="abrirCameraKmFrota('chegada')" title="Ler painel com IA">
+              <span class="material-symbols-outlined">photo_camera</span>
+            </button>
+          </div>
+          <div class="frota-photo-ok" id="fr-foto-cheg-ok"><span class="material-symbols-outlined" style="font-size:15px;">check_circle</span> Foto anexada</div>
+        </div>
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="enviarChegadaFrota()">
+          <span class="material-symbols-outlined">check_circle</span> Finalizar Viagem
+        </button>
+      </div>
+    </div>
   </main>
+
+  <!-- MODAL CONFIRMACAO KM OCR (N8N) -->
+  <div class="modal-bg" id="modal-km-pwa" onclick="if(event.target===this) fecharModal('modal-km-pwa')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:16px;font-weight:900;color:var(--primary);margin-bottom:4px;">KM Identificado pela IA</div>
+      <div style="font-size:12.5px;color:var(--muted);">Confira o valor lido no painel:</div>
+      <div id="pwa-km-lido-val" style="font-size:40px;font-weight:900;color:#B58A45;letter-spacing:2px;margin:14px 0;">0</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="rejeitarKmOcrFrota()">Corrigir</button>
+        <button type="button" class="btn btn-success" onclick="confirmarKmOcrFrota()">Confirmar KM</button>
+      </div>
+    </div>
+  </div>
 
   </div><!-- /.pwa-shell -->
 
@@ -1278,6 +1635,10 @@
     <button class="bnav-btn" id="bnav-done" onclick="trocarAba('done')">
       <span class="material-symbols-outlined">task_alt</span>
       <span>Feitas (<span id="bcnt-done">0</span>)</span>
+    </button>
+    <button class="bnav-btn" id="bnav-frota" onclick="trocarAba('frota')">
+      <span class="material-symbols-outlined">directions_car</span>
+      <span>Frota</span>
     </button>
     <button class="bnav-btn" onclick="sincronizarTudo()">
       <span class="material-symbols-outlined">sync</span>
@@ -1797,10 +2158,26 @@
     // ==================== RENDERIZACAO DA ROTA ====================
     function trocarAba(aba) {
       APP.abaAtual = aba;
-      document.getElementById('tab-rota').classList.toggle('active', aba === 'rota');
-      document.getElementById('tab-done').classList.toggle('active', aba === 'done');
+      var tR = document.getElementById('tab-rota'); if (tR) tR.classList.toggle('active', aba === 'rota');
+      var tD = document.getElementById('tab-done'); if (tD) tD.classList.toggle('active', aba === 'done');
       var br = document.getElementById('bnav-rota'); if (br) br.classList.toggle('active', aba === 'rota');
       var bd = document.getElementById('bnav-done'); if (bd) bd.classList.toggle('active', aba === 'done');
+      var bf = document.getElementById('bnav-frota'); if (bf) bf.classList.toggle('active', aba === 'frota');
+      var listaEl = document.getElementById('lista-entregas');
+      var frotaEl = document.getElementById('pwa-frota-wrap');
+      var bannerEl = document.getElementById('pwa-ativa-banner');
+      var tabsEl = document.querySelector('.tabs');
+      if (aba === 'frota') {
+        if (listaEl) listaEl.style.display = 'none';
+        if (bannerEl) bannerEl.style.display = 'none';
+        if (tabsEl) tabsEl.style.display = 'none';
+        if (frotaEl) frotaEl.style.display = 'block';
+        carregarBootstrapFrotaPwa(true);
+        return;
+      }
+      if (listaEl) listaEl.style.display = 'block';
+      if (frotaEl) frotaEl.style.display = 'none';
+      if (tabsEl) tabsEl.style.display = '';
       renderizarEntregas();
     }
 
@@ -2769,6 +3146,615 @@
         return canvas.toDataURL('image/png');
       } catch (e) {
         return '';
+      }
+    }
+
+  
+    // ==================== MODULO FROTA V2 (PWA INTEGRADO) ====================
+    var FROTA_PWA = {
+      veiculos: [],
+      filiais: [],
+      abertas: [],
+      placaQr: '',
+      idNovaSaida: '',
+      eventoCamAtual: 'saida',
+      fotoSaida: '',
+      fotoAbast: '',
+      fotoCheg: '',
+      kmOcrTmp: '',
+      webhookOcr: 'https:' + String.fromCharCode(47, 47) + 'n8n.chagassilva.com/webhook/ler-painel-km'
+    };
+
+    // Detecta QR Code ?placa=ABC1234 na URL
+    (function detectarPlacaQrUrl() {
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        var pl = (qs.get('placa') || '').trim().toUpperCase();
+        if (pl) {
+          FROTA_PWA.placaQr = pl;
+          localStorage.setItem('MOT_V3_PLACA_QR', pl);
+        } else {
+          FROTA_PWA.placaQr = localStorage.getItem('MOT_V3_PLACA_QR') || '';
+        }
+      } catch (e) {}
+    })();
+
+    function gerarIdViagemFrota() {
+      return 'VGM-' + Math.floor(10000 + Math.random() * 89999);
+    }
+
+    function trocarSubAbaFrota(sub) {
+      ['saida', 'abastecer', 'chegada'].forEach(function (k) {
+        var b = document.getElementById('fsub-' + k); if (b) b.classList.toggle('active', k === sub);
+        var c = document.getElementById('frota-card-' + k); if (c) c.style.display = k === sub ? 'block' : 'none';
+      });
+    }
+
+    function destravarPlacaFrota() {
+      FROTA_PWA.placaQr = '';
+      localStorage.removeItem('MOT_V3_PLACA_QR');
+      var sel = document.getElementById('fr-placa');
+      if (sel) { sel.classList.remove('frota-locked'); sel.disabled = false; }
+      var bg = document.getElementById('frota-qr-badge');
+      if (bg) bg.classList.remove('visible');
+      toast('Veículo destravado para troca.', 'info');
+    }
+
+    function formatarMoedaBrPwa(num) {
+      var n = Number(num) || 0;
+      return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function parseMoedaBrPwa(str) {
+      if (typeof str === 'number') return isNaN(str) ? 0 : str;
+      var s = String(str || '').replace(/[^0-9,.-]/g, '').trim();
+      if (!s) return 0;
+      if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (s.indexOf(',') !== -1) {
+        s = s.replace(',', '.');
+      }
+      var n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+    function mascaraMoedaPwa(el) {
+      if (!el) return;
+      var dig = String(el.value || '').replace(/\D/g, '');
+      if (!dig) { el.value = ''; return; }
+      var val = parseInt(dig, 10) / 100;
+      el.value = formatarMoedaBrPwa(val);
+    }
+
+    function preencherNfesDaRotaFrota() {
+      var ativas = (APP.entregas || []).filter(function (e) {
+        var st = String(e.status_danfe || '').toLowerCase();
+        return st !== 'entregue' && st !== 'retirado' && st !== 'cancelado';
+      });
+      var nums = ativas.map(function (e) { return e.numero_danfe; }).filter(Boolean);
+      var soma = ativas.reduce(function (acc, e) { return acc + parseMoedaBrPwa(e.valor_danfe || 0); }, 0);
+      var chip = document.getElementById('frota-nfe-auto-chip');
+      var txt = document.getElementById('frota-nfe-auto-txt');
+      var inpNf = document.getElementById('fr-nfes');
+      var inpVal = document.getElementById('fr-valor-nfes');
+      if (nums.length) {
+        if (inpNf && !inpNf.value.trim()) inpNf.value = nums.join(' / ');
+        if (inpVal && !inpVal.value.trim() && soma > 0) inpVal.value = formatarMoedaBrPwa(soma);
+        if (chip) chip.style.display = 'flex';
+        if (txt) txt.textContent = nums.length + ' NF(s) da rota • ' + formatarMoedaBrPwa(soma);
+        // Destino inteligente preenchido via aplicarEncadeamentoPlacaFrota()
+      } else {
+        if (chip) chip.style.display = 'none';
+      }
+    }
+
+    function _salvarCacheFrotaLocal_() {
+      try {
+        localStorage.setItem('MOT_V3_FROTA_CACHE', JSON.stringify({
+          veiculos: FROTA_PWA.veiculos || [],
+          filiais: FROTA_PWA.filiais || [],
+          destinosExtras: FROTA_PWA.destinosExtras || ['Entrega', 'Cliente', 'Outros'],
+          ultimosDestinos: FROTA_PWA.ultimosDestinos || {}
+        }));
+      } catch (e) {}
+    }
+
+    function _restaurarCacheFrotaLocal_() {
+      try {
+        var raw = localStorage.getItem('MOT_V3_FROTA_CACHE');
+        if (!raw) return false;
+        var c = JSON.parse(raw);
+        if (!c || !Array.isArray(c.veiculos) || !c.veiculos.length) return false;
+        if (!FROTA_PWA.veiculos || !FROTA_PWA.veiculos.length) FROTA_PWA.veiculos = c.veiculos;
+        if (!FROTA_PWA.filiais || !FROTA_PWA.filiais.length) FROTA_PWA.filiais = c.filiais || [];
+        if (c.destinosExtras) FROTA_PWA.destinosExtras = c.destinosExtras;
+        if (c.ultimosDestinos && (!FROTA_PWA.ultimosDestinos || !Object.keys(FROTA_PWA.ultimosDestinos).length)) {
+          FROTA_PWA.ultimosDestinos = c.ultimosDestinos;
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function carregarBootstrapFrotaPwa(silencioso) {
+      if (!FROTA_PWA.idNovaSaida) FROTA_PWA.idNovaSaida = gerarIdViagemFrota();
+      var temCache = _restaurarCacheFrotaLocal_();
+      if (temCache) {
+        try { renderizarSelectsFrotaPwa(); } catch (eDom0) {}
+      }
+      try { preencherNfesDaRotaFrota(); } catch (eNf0) {}
+      if (!APP.apiUrl || !APP.motorista) return;
+
+      if (!silencioso && !temCache) {
+        abrirLoadingPwa('Carregando Frota...', 'Buscando veículos e viagens em aberto');
+      }
+      var res = null;
+      var erroRede = null;
+      for (var tentativa = 0; tentativa < 2; tentativa++) {
+        try {
+          res = await postGas({ action: 'frota_bootstrap', motorista: APP.motorista.nome });
+          erroRede = null;
+          break;
+        } catch (err) {
+          erroRede = err;
+          if (tentativa === 0) {
+            await new Promise(function (r) { setTimeout(r, 650); });
+          }
+        }
+      }
+
+      if (!silencioso && !temCache) {
+        fecharLoadingPwa();
+      }
+
+      if (res && res.ok) {
+        FROTA_PWA.veiculos = res.veiculos || [];
+        FROTA_PWA.filiais = res.filiais || [];
+        FROTA_PWA.destinosExtras = res.destinos_extras || ['Entrega', 'Cliente', 'Outros'];
+        FROTA_PWA.abertas = res.viagens_abertas || [];
+        FROTA_PWA.ultimosDestinos = res.ultimos_destinos || {};
+        _salvarCacheFrotaLocal_();
+        try {
+          renderizarSelectsFrotaPwa();
+          preencherNfesDaRotaFrota();
+        } catch (eDom) {
+          console.error('Erro ao renderizar Frota:', eDom);
+        }
+        return;
+      }
+
+      // Nunca apaga as placas se ja houver cache ou dados em memoria
+      var jaTemPlacas = FROTA_PWA.veiculos && FROTA_PWA.veiculos.length > 0;
+      if (!jaTemPlacas) {
+        var spErr = document.getElementById('fr-placa');
+        if (spErr) {
+          spErr.innerHTML = '<option value="">' + (erroRede ? 'Sem resposta do servidor' : 'Erro ao carregar — clique Atualizar') + '</option>';
+        }
+      }
+      var msgReal = (res && res.error) ? res.error : (erroRede && erroRede.message ? erroRede.message : 'Falha ao atualizar frota.');
+      toast('Frota: ' + msgReal, jaTemPlacas ? 'warning' : 'error');
+    }
+
+    
+    function _nomeCurtoClienteFrota_(nome) {
+      var partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      return partes.slice(0, 2).join(' ') || 'Cliente';
+    }
+
+    function _formatarItemParadaFrota_(e) {
+      var cli = _nomeCurtoClienteFrota_(e.nome_destinatario);
+      var local = String(e.bairro_distrito || e.municipio || '').trim();
+      var nf = e.numero_danfe ? (' • NF ' + e.numero_danfe) : '';
+      var label = cli + (local ? ' (' + local + ')' : '') + nf;
+      return { value: label, label: label, local: local, nf: e.numero_danfe || '' };
+    }
+
+    function _listarParadasAtivasFrota_() {
+      return (APP.entregas || []).filter(function (e) {
+        var st = String(e.status_danfe || '').toLowerCase();
+        return st !== 'entregue' && st !== 'retirado' && st !== 'cancelado';
+      }).map(_formatarItemParadaFrota_);
+    }
+
+    function _listarParadasConcluidasFrota_() {
+      return (APP.entregas || []).filter(function (e) {
+        var st = String(e.status_danfe || '').toLowerCase();
+        return st === 'entregue' || st === 'retirado';
+      }).map(_formatarItemParadaFrota_).reverse();
+    }
+
+    function _montarOpcoesOptgroupRota_(tipo, incluirExtras) {
+      var isOrigem = tipo === 'origem';
+      var pendentes = _listarParadasAtivasFrota_();
+      var concluidas = _listarParadasConcluidasFrota_();
+      var filiais = FROTA_PWA.filiais || [];
+      var extras = incluirExtras ? ((FROTA_PWA.destinosExtras && FROTA_PWA.destinosExtras.length) ? FROTA_PWA.destinosExtras : ['Entrega', 'Cliente', 'Outros']) : [];
+      var html = '<option value="">Selecione...</option>';
+
+      if (isOrigem) {
+        if (concluidas.length) {
+          html += '<optgroup label="Entregas Concluídas (Saída)">';
+          concluidas.forEach(function (p) {
+            html += '<option value="' + esc(p.value) + '">✓ ' + esc(p.label) + '</option>';
+          });
+          html += '</optgroup>';
+        }
+        if (filiais.length || extras.length) {
+          html += '<optgroup label="Filiais &amp; Locais (DadosFiliais)">';
+          filiais.forEach(function (f) {
+            html += '<option value="' + esc(f) + '">' + esc(f) + '</option>';
+          });
+          extras.forEach(function (ex) {
+            if (!filiais.some(function (f) { return String(f).toLowerCase() === String(ex).toLowerCase(); })) {
+              html += '<option value="' + esc(ex) + '">' + esc(ex) + '</option>';
+            }
+          });
+          html += '</optgroup>';
+        }
+        if (pendentes.length) {
+          html += '<optgroup label="Outras Paradas da Rota">';
+          pendentes.forEach(function (p) {
+            html += '<option value="' + esc(p.value) + '">' + esc(p.label) + '</option>';
+          });
+          html += '</optgroup>';
+        }
+      } else {
+        if (pendentes.length) {
+          html += '<optgroup label="Próximas Entregas (Pendentes)">';
+          pendentes.forEach(function (p) {
+            html += '<option value="' + esc(p.value) + '">' + esc(p.label) + '</option>';
+          });
+          html += '</optgroup>';
+        }
+        if (filiais.length || extras.length) {
+          html += '<optgroup label="Filiais &amp; Locais (DadosFiliais)">';
+          filiais.forEach(function (f) {
+            html += '<option value="' + esc(f) + '">' + esc(f) + '</option>';
+          });
+          extras.forEach(function (ex) {
+            if (!filiais.some(function (f) { return String(f).toLowerCase() === String(ex).toLowerCase(); })) {
+              html += '<option value="' + esc(ex) + '">' + esc(ex) + '</option>';
+            }
+          });
+          html += '</optgroup>';
+        }
+      }
+      return html;
+    }
+
+    function _garantirOpcaoNoSelect_(sel, val) {
+      if (!sel || !val) return;
+      var existe = Array.prototype.some.call(sel.options, function (o) { return o.value === val; });
+      if (!existe) {
+        var o = document.createElement('option');
+        o.value = val;
+        o.textContent = val;
+        sel.insertBefore(o, sel.options[1] || null);
+      }
+      sel.value = val;
+    }
+
+    function aplicarEncadeamentoPlacaFrota() {
+      var placa = (FROTA_PWA.placaQr || (document.getElementById('fr-placa') && document.getElementById('fr-placa').value) || '').trim().toUpperCase();
+      var sFil = document.getElementById('fr-filial');
+      var sOri = document.getElementById('fr-origem');
+      var sDst = document.getElementById('fr-destino');
+      var sSrv = document.getElementById('fr-servico');
+      var filBase = (sFil && sFil.value) || (FROTA_PWA.filiais && FROTA_PWA.filiais.find(function (f) { return String(f).indexOf('19') === 0 || String(f).toUpperCase().indexOf('TLD') !== -1; })) || '';
+
+      if (sFil && !sFil.value && filBase) _garantirOpcaoNoSelect_(sFil, filBase);
+
+      var ult = (FROTA_PWA.ultimosDestinos && placa) ? (FROTA_PWA.ultimosDestinos[placa] || '') : '';
+      var concluidas = _listarParadasConcluidasFrota_();
+      var origemSug = ult || (concluidas.length ? concluidas[0].value : '') || localStorage.getItem('MOT_V3_ORIGEM') || filBase || '';
+      if (sOri && origemSug) _garantirOpcaoNoSelect_(sOri, origemSug);
+
+      var paradas = _listarParadasAtivasFrota_();
+      if (sDst) {
+        if (paradas.length) {
+          _garantirOpcaoNoSelect_(sDst, paradas[0].value);
+          if (sSrv && (!sSrv.value.trim() || sSrv.value === 'Entrega') && paradas[0].local) {
+            sSrv.value = 'Entrega — ' + paradas[0].local;
+            sincronizarChipsServicoFrota();
+          }
+        } else if (filBase && (!sDst.value || sDst.value === '')) {
+          _garantirOpcaoNoSelect_(sDst, filBase);
+        }
+      }
+    }
+
+    function aplicarRetornoBaseFrota() {
+      var sFil = document.getElementById('fr-filial');
+      var sOri = document.getElementById('fr-origem');
+      var sDst = document.getElementById('fr-destino');
+      var sSrv = document.getElementById('fr-servico');
+      var placa = (FROTA_PWA.placaQr || (document.getElementById('fr-placa') && document.getElementById('fr-placa').value) || '').trim().toUpperCase();
+      var filBase = (sFil && sFil.value) || (FROTA_PWA.filiais && FROTA_PWA.filiais.find(function (f) { return String(f).indexOf('19') === 0 || String(f).toUpperCase().indexOf('TLD') !== -1; })) || '19 - TLD - Natal';
+
+      var ult = (FROTA_PWA.ultimosDestinos && placa) ? (FROTA_PWA.ultimosDestinos[placa] || '') : '';
+      if (sOri && ult) _garantirOpcaoNoSelect_(sOri, ult);
+      if (sDst) _garantirOpcaoNoSelect_(sDst, filBase);
+      if (sSrv) {
+        var nomeCurto = String(filBase).indexOf('TLD') !== -1 ? 'TLD' : filBase;
+        sSrv.value = 'Retorno para ' + nomeCurto;
+        sincronizarChipsServicoFrota();
+      }
+      toast('Retorno preenchido: ' + filBase, 'info');
+    }
+
+    function selecionarChipServicoFrota(txt) {
+      var inp = document.getElementById('fr-servico');
+      if (inp) inp.value = txt;
+      sincronizarChipsServicoFrota();
+    }
+
+    function sincronizarChipsServicoFrota() {
+      var val = String((document.getElementById('fr-servico') && document.getElementById('fr-servico').value) || '').trim().toLowerCase();
+      document.querySelectorAll('#frota-chips-srv .frota-chip-srv').forEach(function (btn) {
+        var lbl = String(btn.textContent || '').trim().toLowerCase();
+        btn.classList.toggle('active', val === lbl || (val.indexOf(lbl + ' ') === 0));
+      });
+    }
+
+    function renderizarSelectsFrotaPwa() {
+      var selPlaca = document.getElementById('fr-placa');
+      if (selPlaca) {
+        var lblPlaca0 = FROTA_PWA.veiculos.length ? 'Selecione a placa...' : 'Nenhuma placa cadastrada';
+        var opts = '<option value="">' + lblPlaca0 + '</option>' + FROTA_PWA.veiculos.map(function (v) {
+          return '<option value="' + esc(v.placa) + '">' + esc(v.placa) + (v.modelo ? ' • ' + esc(v.modelo) : '') + '</option>';
+        }).join('');
+        if (FROTA_PWA.placaQr && !FROTA_PWA.veiculos.some(function (v) { return v.placa === FROTA_PWA.placaQr; })) {
+          opts += '<option value="' + esc(FROTA_PWA.placaQr) + '">' + esc(FROTA_PWA.placaQr) + ' (QR)</option>';
+        }
+        selPlaca.innerHTML = opts;
+        var qrBg = document.getElementById('frota-qr-badge');
+        var qrTxt = document.getElementById('frota-qr-txt');
+        if (FROTA_PWA.placaQr) {
+          selPlaca.value = FROTA_PWA.placaQr;
+          selPlaca.classList.add('frota-locked');
+          selPlaca.disabled = true;
+          if (qrBg) qrBg.classList.add('visible');
+          if (qrTxt) qrTxt.textContent = 'Veículo ' + FROTA_PWA.placaQr + ' (via QR Code)';
+        } else {
+          selPlaca.classList.remove('frota-locked');
+          selPlaca.disabled = false;
+          if (qrBg) qrBg.classList.remove('visible');
+          var salvo = localStorage.getItem('MOT_V3_PLACA') || '';
+          if (salvo) selPlaca.value = salvo;
+        }
+      }
+
+      var optsFil = '<option value="">Selecione...</option>' + FROTA_PWA.filiais.map(function (f) {
+        return '<option value="' + esc(f) + '">' + esc(f) + '</option>';
+      }).join('');
+      var sFil = document.getElementById('fr-filial');
+      var sOri = document.getElementById('fr-origem');
+      if (sFil) {
+        sFil.innerHTML = optsFil;
+        var fs = localStorage.getItem('MOT_V3_FILIAL_REG') || '';
+        if (fs) sFil.value = fs;
+      }
+      if (sOri) {
+        sOri.innerHTML = _montarOpcoesOptgroupRota_('origem', true);
+      }
+      var sDst = document.getElementById('fr-destino');
+      if (sDst) {
+        sDst.innerHTML = _montarOpcoesOptgroupRota_('destino', true);
+      }
+      aplicarEncadeamentoPlacaFrota();
+
+      var optsAb = FROTA_PWA.abertas.length
+        ? '<option value="">Selecione a viagem...</option>' + FROTA_PWA.abertas.map(function (v) {
+            return '<option value="' + esc(v.id_viagem) + '">' + esc(v.placa) + ' • ' + esc(v.rota_origem) + ' → ' + esc(v.rota_destino) + ' (' + esc(v.km_saida) + ' km)</option>';
+          }).join('')
+        : '<option value="">Nenhuma viagem em aberto</option>';
+      var sAb = document.getElementById('fr-abast-viagem');
+      var sCh = document.getElementById('fr-cheg-viagem');
+      if (sAb) sAb.innerHTML = optsAb;
+      if (sCh) sCh.innerHTML = optsAb;
+    }
+
+    function atualizarAvisoKmSaidaFrota() {
+      var id = document.getElementById('fr-cheg-viagem').value;
+      var box = document.getElementById('fr-info-km-saida');
+      var txt = document.getElementById('fr-info-km-txt');
+      var v = FROTA_PWA.abertas.find(function (x) { return x.id_viagem === id; });
+      if (v) {
+        if (box) box.style.display = 'flex';
+        if (txt) txt.textContent = 'KM de saída: ' + v.km_saida + ' km (' + v.placa + ')';
+      } else {
+        if (box) box.style.display = 'none';
+      }
+    }
+
+    function abrirCameraKmFrota(evTipo) {
+      FROTA_PWA.eventoCamAtual = evTipo;
+      var inp = document.getElementById('frota-input-cam');
+      if (inp) inp.click();
+    }
+
+    function aoCapturarFotoPainelFrota(event) {
+      var file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement('canvas');
+          var max = 1000;
+          var w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          var b64 = canvas.toDataURL('image/jpeg', 0.65);
+
+          var evTipo = FROTA_PWA.eventoCamAtual;
+          if (evTipo === 'saida') {
+            FROTA_PWA.fotoSaida = b64;
+            var ok1 = document.getElementById('fr-foto-saida-ok'); if (ok1) ok1.style.display = 'inline-flex';
+          } else if (evTipo === 'abastecer') {
+            FROTA_PWA.fotoAbast = b64;
+            var ok2 = document.getElementById('fr-foto-abast-ok'); if (ok2) ok2.style.display = 'inline-flex';
+          } else {
+            FROTA_PWA.fotoCheg = b64;
+            var ok3 = document.getElementById('fr-foto-cheg-ok'); if (ok3) ok3.style.display = 'inline-flex';
+          }
+
+          var idV = evTipo === 'saida'
+            ? FROTA_PWA.idNovaSaida
+            : (evTipo === 'abastecer' ? document.getElementById('fr-abast-viagem').value : document.getElementById('fr-cheg-viagem').value);
+
+          abrirLoadingPwa('Lendo painel com Gemini IA...', 'Extraindo quilometragem do odômetro');
+          postGas({
+            action: 'frota_ler_odometro',
+            imagem: b64,
+            foto_mime: 'image/jpeg',
+            id_viagem: idV || 'PWA',
+            tipo_evento: evTipo.toUpperCase()
+          }).then(function (res) {
+              fecharLoadingPwa();
+              if (res && res.ok && res.km) {
+                FROTA_PWA.kmOcrTmp = String(res.km).replace(/[^0-9]/g, '');
+                document.getElementById('pwa-km-lido-val').textContent = FROTA_PWA.kmOcrTmp;
+                document.getElementById('modal-km-pwa').classList.add('open');
+              } else {
+                toast('Foto anexada! Não consegui ler com clareza — digite o KM manualmente.', 'info');
+              }
+            }).catch(function () {
+              fecharLoadingPwa();
+              toast('Foto anexada! Digite o KM manualmente.', 'info');
+            });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function confirmarKmOcrFrota() {
+      var evTipo = FROTA_PWA.eventoCamAtual;
+      var targetId = evTipo === 'saida' ? 'fr-km-saida' : (evTipo === 'abastecer' ? 'fr-abast-km' : 'fr-cheg-km');
+      var el = document.getElementById(targetId);
+      if (el) el.value = FROTA_PWA.kmOcrTmp;
+      fecharModal('modal-km-pwa');
+    }
+
+    function rejeitarKmOcrFrota() {
+      fecharModal('modal-km-pwa');
+      var evTipo = FROTA_PWA.eventoCamAtual;
+      var targetId = evTipo === 'saida' ? 'fr-km-saida' : (evTipo === 'abastecer' ? 'fr-abast-km' : 'fr-cheg-km');
+      var el = document.getElementById(targetId);
+      if (el) { el.value = ''; el.focus(); }
+    }
+
+    async function enviarSaidaFrota() {
+      var placa = (FROTA_PWA.placaQr || document.getElementById('fr-placa').value || '').trim().toUpperCase();
+      var origem = document.getElementById('fr-origem').value.trim();
+      var destino = document.getElementById('fr-destino').value.trim();
+      var km = document.getElementById('fr-km-saida').value.trim();
+      if (!placa || !origem || !destino || !km) {
+        toast('Preencha placa, origem, destino e KM de saída.', 'error');
+        return;
+      }
+      abrirLoadingPwa('Gravando saída...', 'Registrando viagem na Frota V2');
+      try {
+        var res = await postGas({
+          action: 'frota_salvar_saida',
+          id_viagem: FROTA_PWA.idNovaSaida,
+          motorista: APP.motorista.nome,
+          placa: placa,
+          filial_registro: document.getElementById('fr-filial').value,
+          rota_origem: origem,
+          rota_destino: destino,
+          km_saida: km,
+          nfes_vinculadas: document.getElementById('fr-nfes').value.trim(),
+          valor_total_nfes: parseMoedaBrPwa(document.getElementById('fr-valor-nfes').value),
+          nfe_maf: (document.getElementById('fr-nfe-maf') ? document.getElementById('fr-nfe-maf').value.trim() : ''),
+          valor_nfe_maf: (document.getElementById('fr-valor-maf') ? parseMoedaBrPwa(document.getElementById('fr-valor-maf').value) : 0),
+          servico: document.getElementById('fr-servico').value.trim() || 'Entrega',
+          foto_base64: FROTA_PWA.fotoSaida,
+          foto_mime: 'image/jpeg'
+        });
+        if (!res || !res.ok) { toast((res && res.error) || 'Erro ao salvar saída.', 'error'); return; }
+        toast(res.mensagem || 'Saída registrada!', 'success');
+        if (!FROTA_PWA.ultimosDestinos) FROTA_PWA.ultimosDestinos = {};
+        FROTA_PWA.ultimosDestinos[placa] = destino;
+        localStorage.setItem('MOT_V3_ORIGEM', destino);
+        _salvarCacheFrotaLocal_();
+        FROTA_PWA.idNovaSaida = gerarIdViagemFrota();
+        FROTA_PWA.fotoSaida = '';
+        document.getElementById('fr-km-saida').value = '';
+        document.getElementById('fr-destino').value = '';
+        document.getElementById('fr-nfes').value = ''; if(document.getElementById('fr-nfe-maf')) document.getElementById('fr-nfe-maf').value = ''; if(document.getElementById('fr-valor-maf')) document.getElementById('fr-valor-maf').value = '';
+        document.getElementById('fr-valor-nfes').value = '';
+        var ok1 = document.getElementById('fr-foto-saida-ok'); if (ok1) ok1.style.display = 'none';
+        await carregarBootstrapFrotaPwa(true);
+      } catch (e) {
+        toast('Erro de conexão ao gravar saída.', 'error');
+      } finally {
+        fecharLoadingPwa();
+      }
+    }
+
+    async function enviarAbastecimentoFrota() {
+      var idV = document.getElementById('fr-abast-viagem').value;
+      var km = document.getElementById('fr-abast-km').value.trim();
+      var val = document.getElementById('fr-abast-valor').value.trim();
+      var lit = document.getElementById('fr-abast-litros').value.trim();
+      if (!idV || !km || !val || !lit) {
+        toast('Preencha viagem, KM, valor e litros.', 'error');
+        return;
+      }
+      abrirLoadingPwa('Salvando abastecimento...', 'Atualizando registro de combustível');
+      try {
+        var res = await postGas({
+          action: 'frota_salvar_abastecimento',
+          id_viagem: idV,
+          km_abast: km,
+          valor_abast: val,
+          litros_abast: lit,
+          foto_base64: FROTA_PWA.fotoAbast,
+          foto_mime: 'image/jpeg'
+        });
+        if (!res || !res.ok) { toast((res && res.error) || 'Erro ao salvar.', 'error'); return; }
+        toast(res.mensagem || 'Abastecimento salvo!', 'success');
+        FROTA_PWA.fotoAbast = '';
+        document.getElementById('fr-abast-km').value = '';
+        document.getElementById('fr-abast-valor').value = '';
+        document.getElementById('fr-abast-litros').value = '';
+        var ok2 = document.getElementById('fr-foto-abast-ok'); if (ok2) ok2.style.display = 'none';
+        await carregarBootstrapFrotaPwa(true);
+      } catch (e) {
+        toast('Erro de conexão.', 'error');
+      } finally {
+        fecharLoadingPwa();
+      }
+    }
+
+    async function enviarChegadaFrota() {
+      var idV = document.getElementById('fr-cheg-viagem').value;
+      var km = document.getElementById('fr-cheg-km').value.trim();
+      if (!idV || !km) {
+        toast('Selecione a viagem e informe o KM de chegada.', 'error');
+        return;
+      }
+      abrirLoadingPwa('Finalizando viagem...', 'Calculando KM rodado e média km/L');
+      try {
+        var res = await postGas({
+          action: 'frota_salvar_chegada',
+          id_viagem: idV,
+          km_chegada: km,
+          foto_base64: FROTA_PWA.fotoCheg,
+          foto_mime: 'image/jpeg'
+        });
+        if (!res || !res.ok) { toast((res && res.error) || 'Erro ao finalizar.', 'error'); return; }
+        toast(res.mensagem || 'Viagem finalizada!', 'success');
+        FROTA_PWA.fotoCheg = '';
+        document.getElementById('fr-cheg-km').value = '';
+        var ok3 = document.getElementById('fr-foto-cheg-ok'); if (ok3) ok3.style.display = 'none';
+        await carregarBootstrapFrotaPwa(true);
+      } catch (e) {
+        toast('Erro de conexão.', 'error');
+      } finally {
+        fecharLoadingPwa();
       }
     }
 
