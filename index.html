@@ -967,6 +967,191 @@
       height: 16px;
       object-fit: contain;
     }
+  
+    /* === LOJA E TELEFONE NO CARD DA ENTREGA === */
+    .stop-store-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 4px 0 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FAF6EE;
+      border: 1px solid #E5D7BC;
+      color: #172D4D;
+      font-size: 11.5px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+    .stop-store-pill .material-symbols-outlined {
+      font-size: 14px;
+      color: #B58A45;
+      flex-shrink: 0;
+    }
+    .stop-store-pill span.lbl {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stop-phone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2DDD2;
+    }
+    .stop-phone-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #172D4D;
+    }
+    .stop-phone-info .material-symbols-outlined {
+      font-size: 16px;
+      color: #B58A45;
+    }
+    .stop-phone-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-tel-mini, .btn-wa-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+    .btn-tel-mini:active, .btn-wa-mini:active { transform: scale(0.95); }
+    .btn-tel-mini {
+      background: #172D4D;
+      color: #FFFFFF;
+    }
+    .btn-wa-mini {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+    .btn-tel-mini .material-symbols-outlined,
+    .btn-wa-mini .material-symbols-outlined {
+      font-size: 14px;
+    }
+    .stop-phone-empty {
+      font-size: 11.5px;
+      color: #94A3B8;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 4px 0 8px;
+      font-style: italic;
+    }
+
+  
+    /* === ASSINATURA DIGITAL NO DEDO (CANVAS MOBILE-FIRST) === */
+    .baixa-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F4F1EA;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #E2DDD2;
+      margin-bottom: 12px;
+    }
+    .baixa-mode-btn {
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 8px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .baixa-mode-btn.active {
+      background: #FFFFFF;
+      color: #172D4D;
+      box-shadow: 0 2px 8px rgba(23, 45, 77, 0.12);
+    }
+    .baixa-mode-btn .material-symbols-outlined { font-size: 17px; }
+    .sig-pad-wrap {
+      border: 2px dashed #B58A45;
+      border-radius: 14px;
+      background: #FFFFFF;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .sig-pad-canvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+      touch-action: none;
+      cursor: crosshair;
+      background: #FFFFFF;
+    }
+    .sig-pad-line {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 36px;
+      border-bottom: 1.5px solid #CBD5E1;
+      pointer-events: none;
+    }
+    .sig-pad-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94A3B8;
+      pointer-events: none;
+    }
+    .sig-pad-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #FAF8F4;
+      border-top: 1px solid #E2DDD2;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #172D4D;
+    }
+    .sig-status-ok { color: #15803D; display: inline-flex; align-items: center; gap: 4px; }
+    .sig-btn-clear {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #DC2626;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body class="login-mode">
@@ -1111,12 +1296,37 @@
         <button class="btn btn-outline btn-sm" onclick="fecharModal('modal-baixa')"><span class="material-symbols-outlined">close</span></button>
       </div>
 
-      <input type="file" id="baixa-input-foto" accept="image/*" capture="environment" style="display:none;" onchange="aoCapturarFotoEntrega(event)" />
-      <button type="button" class="cam-box" onclick="document.getElementById('baixa-input-foto').click()">
-        <span class="material-symbols-outlined" style="font-size:32px; color:var(--accent);">photo_camera</span>
-        <span>Fotografar Canhoto Assinado</span>
-      </button>
-      <img id="baixa-preview" class="cam-preview" alt="Prévia do Canhoto" />
+      <div class="baixa-mode-tabs">
+        <button type="button" class="baixa-mode-btn active" id="tab-baixa-foto" onclick="alternarModoBaixa('foto')">
+          <span class="material-symbols-outlined">photo_camera</span> Foto do Canhoto
+        </button>
+        <button type="button" class="baixa-mode-btn" id="tab-baixa-sig" onclick="alternarModoBaixa('sig')">
+          <span class="material-symbols-outlined">draw</span> Assinatura no Dedo
+        </button>
+      </div>
+
+      <div id="baixa-area-foto">
+        <input type="file" id="baixa-input-foto" accept="image/*" capture="environment" style="display:none;" onchange="aoCapturarFotoEntrega(event)" />
+        <button type="button" class="cam-box" onclick="document.getElementById('baixa-input-foto').click()">
+          <span class="material-symbols-outlined" style="font-size:32px; color:var(--accent);">photo_camera</span>
+          <span>Fotografar Canhoto Assinado</span>
+        </button>
+        <img id="baixa-preview" class="cam-preview" alt="Prévia do Canhoto" />
+      </div>
+
+      <div id="baixa-area-sig" style="display:none;">
+        <div class="sig-pad-wrap">
+          <canvas id="sig-canvas" class="sig-pad-canvas"></canvas>
+          <div class="sig-pad-line"></div>
+          <div class="sig-pad-hint">Assine com o dedo sobre a linha acima</div>
+          <div class="sig-pad-bar">
+            <span id="sig-status-lbl">Aguardando assinatura...</span>
+            <button type="button" class="sig-btn-clear" onclick="limparAssinaturaCanvas()">
+              <span class="material-symbols-outlined" style="font-size:14px;">ink_eraser</span> Limpar
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div class="fg">
         <label>Nome de quem recebeu *</label>
@@ -1680,6 +1890,30 @@
             '</div>';
 
         var stCardCls = done ? 'done' : (naFila ? 'queued' : (isChegando ? 'is-chegando' : (isPendente ? 'is-pendente' : 'is-emrota')));
+        var lojaNome = String(e.loja_referencia || e.nome_emitente || '').trim();
+        var lojaHtml = lojaNome
+          ? '<div class="stop-store-pill"><span class="material-symbols-outlined">storefront</span><span class="lbl">' + esc(lojaNome) + '</span></div>'
+          : '';
+
+        var telRaw = String(e.telefone_destinatario || e.telefone || e.fone_destinatario || '').trim();
+        var telDigits = telRaw.replace(/\D/g, '');
+        if (telDigits.length > 11 && telDigits.indexOf('55') === 0) telDigits = telDigits.slice(2);
+        var telFmt = telDigits.length === 11
+          ? '(' + telDigits.slice(0, 2) + ') ' + telDigits.slice(2, 7) + '-' + telDigits.slice(7)
+          : (telDigits.length === 10
+            ? '(' + telDigits.slice(0, 2) + ') ' + telDigits.slice(2, 6) + '-' + telDigits.slice(6)
+            : telRaw);
+        var waNum = telDigits.length >= 10 ? ('55' + telDigits) : '';
+        var telHtml = telDigits
+          ? '<div class="stop-phone-bar">' +
+              '<div class="stop-phone-info"><span class="material-symbols-outlined">call</span><span>' + esc(telFmt) + '</span></div>' +
+              '<div class="stop-phone-actions">' +
+                '<a class="btn-tel-mini" href="tel:' + esc(telDigits) + '"><span class="material-symbols-outlined">call</span> Ligar</a>' +
+                (waNum ? '<a class="btn-wa-mini" target="_blank" href="https:' + String.fromCharCode(47, 47) + 'wa.me/' + esc(waNum) + '"><span class="material-symbols-outlined">chat</span> WhatsApp</a>' : '') +
+              '</div>' +
+            '</div>'
+          : '<div class="stop-phone-empty"><span class="material-symbols-outlined" style="font-size:14px;">call</span> Telefone não informado</div>';
+
         return '<div class="stop-card ' + stCardCls + '">' +
           '<div class="stop-hdr">' +
             '<div style="display:flex;align-items:center;gap:8px;">' +
@@ -1688,8 +1922,10 @@
             '</div>' +
             badgeHtml +
           '</div>' +
+          lojaHtml +
           '<div class="stop-client">' + esc(e.nome_destinatario || 'Destinatário') + '</div>' +
           '<div class="stop-addr">' + esc(end || 'Endereço não informado') + (e.observacao ? '<br><em>Obs: ' + esc(e.observacao) + '</em>' : '') + '</div>' +
+          telHtml +
           acoes +
         '</div>';
       }).join('');
@@ -1700,7 +1936,11 @@
       APP.entregaAtiva = APP.entregas.find(function (x) { return x.id_entrega === idEntrega; });
       if (!APP.entregaAtiva) return;
       APP.fotoBase64 = '';
+      APP.modoBaixa = 'foto';
+      APP.temAssinatura = false;
       document.getElementById('baixa-input-foto').value = '';
+      alternarModoBaixa('foto');
+      if (typeof limparAssinaturaCanvas === 'function') limparAssinaturaCanvas();
       document.getElementById('baixa-preview').style.display = 'none';
       document.getElementById('baixa-recebedor').value = '';
       document.getElementById('baixa-obs').value = '';
@@ -1755,8 +1995,12 @@
         motorista: APP.motorista.nome,
         recebedor_nome: rec,
         observacao: document.getElementById('baixa-obs').value.trim(),
-        foto_base64: APP.fotoBase64,
-        foto_mime: APP.fotoMime,
+        foto_base64: (APP.modoBaixa === 'sig' && APP.temAssinatura)
+          ? exportarAssinaturaDataUrl()
+          : (APP.fotoBase64 || (APP.temAssinatura ? exportarAssinaturaDataUrl() : '')),
+        foto_mime: (APP.modoBaixa === 'sig' && APP.temAssinatura)
+          ? 'image/png'
+          : (APP.fotoBase64 ? (APP.fotoMime || 'image/jpeg') : (APP.temAssinatura ? 'image/png' : APP.fotoMime)),
         timestamp_offline: ts
       };
 
@@ -2405,6 +2649,128 @@
         montarGloboPwaLogin(window.APP && APP.listaMotoristas ? APP.listaMotoristas : []);
       }
     });
+
+  
+    // ==================== ASSINATURA DIGITAL NO DEDO ====================
+    var SIG_STATE = { init: false, drawing: false, lastX: 0, lastY: 0, canvas: null, ctx: null };
+
+    function alternarModoBaixa(modo) {
+      APP.modoBaixa = modo === 'sig' ? 'sig' : 'foto';
+      var tabFoto = document.getElementById('tab-baixa-foto');
+      var tabSig = document.getElementById('tab-baixa-sig');
+      var areaFoto = document.getElementById('baixa-area-foto');
+      var areaSig = document.getElementById('baixa-area-sig');
+      if (tabFoto) tabFoto.classList.toggle('active', APP.modoBaixa === 'foto');
+      if (tabSig) tabSig.classList.toggle('active', APP.modoBaixa === 'sig');
+      if (areaFoto) areaFoto.style.display = APP.modoBaixa === 'foto' ? 'block' : 'none';
+      if (areaSig) areaSig.style.display = APP.modoBaixa === 'sig' ? 'block' : 'none';
+      if (APP.modoBaixa === 'sig') {
+        setTimeout(initAssinaturaCanvas, 40);
+      }
+    }
+
+    function initAssinaturaCanvas() {
+      var canvas = document.getElementById('sig-canvas');
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(260, Math.round(rect.width || 320));
+      var h = Math.max(150, Math.round(rect.height || 170));
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        var c = canvas.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.fillStyle = '#FFFFFF';
+        c.fillRect(0, 0, w, h);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.lineWidth = 2.6;
+        c.strokeStyle = '#172D4D';
+        SIG_STATE.ctx = c;
+      }
+      SIG_STATE.canvas = canvas;
+
+      if (SIG_STATE.init) return;
+      SIG_STATE.init = true;
+
+      function getPos(ev) {
+        var r = canvas.getBoundingClientRect();
+        return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+      }
+
+      canvas.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+        var p = getPos(ev);
+        SIG_STATE.drawing = true;
+        SIG_STATE.lastX = p.x;
+        SIG_STATE.lastY = p.y;
+        var ctx = SIG_STATE.ctx;
+        if (ctx) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + 0.1, p.y + 0.1);
+          ctx.stroke();
+        }
+        APP.temAssinatura = true;
+        atualizarStatusAssinatura();
+      });
+
+      canvas.addEventListener('pointermove', function (ev) {
+        if (!SIG_STATE.drawing) return;
+        ev.preventDefault();
+        var p = getPos(ev);
+        var ctx = SIG_STATE.ctx;
+        if (ctx) {
+          ctx.beginPath();
+          ctx.moveTo(SIG_STATE.lastX, SIG_STATE.lastY);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+        SIG_STATE.lastX = p.x;
+        SIG_STATE.lastY = p.y;
+      });
+
+      function stopDraw() { SIG_STATE.drawing = false; }
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+      canvas.addEventListener('pointerleave', stopDraw);
+    }
+
+    function limparAssinaturaCanvas() {
+      APP.temAssinatura = false;
+      var canvas = document.getElementById('sig-canvas');
+      if (canvas && SIG_STATE.ctx) {
+        var rect = canvas.getBoundingClientRect();
+        var w = Math.max(260, Math.round(rect.width || 320));
+        var h = Math.max(150, Math.round(rect.height || 170));
+        SIG_STATE.ctx.fillStyle = '#FFFFFF';
+        SIG_STATE.ctx.fillRect(0, 0, w, h);
+      }
+      atualizarStatusAssinatura();
+    }
+
+    function atualizarStatusAssinatura() {
+      var lbl = document.getElementById('sig-status-lbl');
+      if (!lbl) return;
+      if (APP.temAssinatura) {
+        lbl.innerHTML = '<span class="sig-status-ok"><span class="material-symbols-outlined" style="font-size:15px;">check_circle</span> Assinatura capturada</span>';
+      } else {
+        lbl.textContent = 'Aguardando assinatura...';
+      }
+    }
+
+    function exportarAssinaturaDataUrl() {
+      var canvas = document.getElementById('sig-canvas');
+      if (!canvas) return '';
+      try {
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
 
   </script>
 
