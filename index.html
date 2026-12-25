@@ -1753,46 +1753,7 @@
     // Assim o motorista abre o app e cai direto no Login, sem configurar nada!
     // =========================================================================
     
-    // =========================================================================
-    // CONEXAO AUTOMATICA COM A PLANILHA (ABA Config_Sistema -> PWA_GAS_EXEC_URL)
-    // Basta colar a URL /exec na linha PWA_GAS_EXEC_URL da planilha!
-    // =========================================================================
-    var SHEET_CONFIG_ID = '1wcJB4z2g4HMfYdEYe0E1K1G-W0_Npy9XaeORNFtv3YE';
-    var SHEET_CONFIG_TAB = 'Config_Sistema';
-
-    async function sincronizarUrlExecDaPlanilha() {
-      if (!navigator.onLine) return APP.apiUrl;
-      try {
-        var controller = new AbortController();
-        var timer = setTimeout(function () { controller.abort(); }, 4500);
-        var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_CONFIG_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(SHEET_CONFIG_TAB);
-        var resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-        clearTimeout(timer);
-        if (!resp.ok) return APP.apiUrl;
-        var txt = await resp.text();
-        var match = txt.match(/setResponse\(([\s\S]*)\);?\s*$/);
-        if (!match) return APP.apiUrl;
-        var json = JSON.parse(match[1]);
-        var rows = (json && json.table && json.table.rows) || [];
-        for (var i = 0; i < rows.length; i++) {
-          var c = rows[i].c || [];
-          var chave = c[0] && c[0].v ? String(c[0].v).trim() : '';
-          var valor = c[1] && c[1].v ? String(c[1].v).trim() : '';
-          if (chave === 'PWA_GAS_EXEC_URL' && valor && valor.indexOf('http') === 0) {
-            APP.apiUrl = valor;
-            localStorage.setItem('MOT_V3_API_URL', valor);
-            return valor;
-          }
-          if (chave === 'PWA_API_TOKEN' && valor && !APP.apiToken) {
-            APP.apiToken = valor;
-            localStorage.setItem('MOT_V3_API_TOKEN', valor);
-          }
-        }
-      } catch (e) {
-        // Fallback silencioso para localStorage ou DEFAULT_GAS_API_URL
-      }
-      return APP.apiUrl;
-    }
+    // Conexao direta via GAS /exec (planilha mantida 100% privada, sem GViz publico)
 
     var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGhSB1P72NEDUv-iaF2RC_6xG9axPkxqLOOxN1jZfVFbezcp_7Vi1z0H9Kz1EIjASn/exec';
     var DEFAULT_PWA_API_TOKEN = 'tld';
@@ -1809,6 +1770,7 @@
     var APP = {
       apiUrl: DEFAULT_GAS_API_URL || localStorage.getItem('MOT_V3_API_URL') || '',
       apiToken: DEFAULT_PWA_API_TOKEN || localStorage.getItem('MOT_V3_API_TOKEN') || '',
+      sessionToken: localStorage.getItem('MOT_V3_SESSION_TOKEN') || '',
       motorista: null,
       motoristaSelLogin: '',
       listaMotoristas: [],
@@ -1911,8 +1873,9 @@
       abrirLoadingPwa('Conectando...', 'Carregando dados do motorista...');
       var bootSafety = setTimeout(function () { fecharLoadingPwa(); }, 5000);
       try {
-        await sincronizarUrlExecDaPlanilha();
-        if (!localStorage.getItem('MOT_V3_DRIVER')) await carregarMotoristasLogin(false);
+        if (!localStorage.getItem('MOT_V3_DRIVER') || !localStorage.getItem('MOT_V3_SESSION_TOKEN')) {
+          await carregarMotoristasLogin(false);
+        }
       } catch (e) {
       } finally {
         clearTimeout(bootSafety);
@@ -1920,12 +1883,17 @@
       }
 
       var savedMot = localStorage.getItem('MOT_V3_DRIVER');
-      if (savedMot) {
+      var savedSess = localStorage.getItem('MOT_V3_SESSION_TOKEN');
+      if (savedMot && savedSess) {
         try {
           APP.motorista = JSON.parse(savedMot);
+          APP.sessionToken = savedSess;
           entrarNaTelaApp();
           return;
         } catch (e) {}
+      } else if (savedMot && !savedSess) {
+        localStorage.removeItem('MOT_V3_DRIVER');
+        toast('Segurança atualizada: entre com seu PIN para iniciar sessão.', 'warning');
       }
 
       carregarMotoristasLogin();
@@ -2042,7 +2010,9 @@
         });
         if (!res.ok) { toast(res.error || 'Falha no login.', 'error'); return; }
         APP.motorista = res.motorista;
+        APP.sessionToken = res.session_token || '';
         localStorage.setItem('MOT_V3_DRIVER', JSON.stringify(res.motorista));
+        if (APP.sessionToken) localStorage.setItem('MOT_V3_SESSION_TOKEN', APP.sessionToken);
         if (res.pusher) localStorage.setItem('MOT_V3_PUSHER', JSON.stringify(res.pusher));
         if (res.onesignal_app_id) localStorage.setItem('MOT_V3_ONESIGNAL', res.onesignal_app_id);
         entrarNaTelaApp();
@@ -2085,6 +2055,11 @@
       pararRastreioGpsPwa();
       if (APP.pusherConn) { try { APP.pusherConn.disconnect(); } catch (e) {} APP.pusherConn = null; }
       APP.motorista = null;
+      if (APP.sessionToken && APP.apiUrl && navigator.onLine) {
+        postGas({ action: 'logout_motorista' }).catch(function () {});
+      }
+      APP.sessionToken = '';
+      localStorage.removeItem('MOT_V3_SESSION_TOKEN');
       localStorage.removeItem('MOT_V3_DRIVER');
       document.getElementById('screen-app').style.display = 'none';
       document.body.classList.add('login-mode');
@@ -2553,6 +2528,7 @@
       var params = [
         'action=gps_ping',
         'token=' + encodeURIComponent(APP.apiToken || ''),
+        'session_token=' + encodeURIComponent(APP.sessionToken || ''),
         'id=' + encodeURIComponent(APP.motorista.nome || APP.motorista.id || ''),
         'lat=' + encodeURIComponent(lat),
         'lon=' + encodeURIComponent(lon),
@@ -2610,12 +2586,23 @@
     // ==================== HELPERS ====================
     async function postGas(payload) {
       if (APP.apiToken) payload.api_token = APP.apiToken;
+      if (APP.sessionToken && payload.action !== 'login_motorista') {
+        payload.session_token = APP.sessionToken;
+      }
       var resp = await fetch(APP.apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      return resp.json();
+      var data = await resp.json();
+      if (data && data.auth_expired && APP.motorista) {
+        APP.sessionToken = '';
+        localStorage.removeItem('MOT_V3_SESSION_TOKEN');
+        localStorage.removeItem('MOT_V3_DRIVER');
+        toast('Sessão expirada. Entre novamente com seu PIN.', 'error');
+        if (typeof fazerLogout === 'function') fazerLogout();
+      }
+      return data;
     }
 
     function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
