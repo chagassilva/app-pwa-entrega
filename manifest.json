@@ -1,6 +1,6 @@
 {
-  "name": "APP De Entrega — Grupo MAF",
-  "short_name": "Motorista V3",
+  "name": "Grupo MAF",
+  "short_name": "APP Motorista",
   "description": "Aplicativo offline-first para rotas e baixa de entregas do Grupo",
   "start_url": "./index.html",
   "scope": "./",
