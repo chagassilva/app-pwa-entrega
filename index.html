@@ -1493,7 +1493,7 @@
           </div>
           <div class="fg">
             <label>Destino *</label>
-            <select id="fr-destino" class="fc" onchange="localStorage.setItem('MOT_V3_DESTINO', this.value)">
+            <select id="fr-destino" class="fc" onchange="localStorage.setItem('MOT_V3_DESTINO', this.value); aoSelecionarDestinoFrota();">
               <option value="">Selecione...</option>
             </select>
           </div>
@@ -3269,7 +3269,11 @@
         if (inpVal && !inpVal.value.trim() && soma > 0) inpVal.value = formatarMoedaBrPwa(soma);
         if (chip) chip.style.display = 'flex';
         if (txt) txt.textContent = nums.length + ' NF(s) da rota • ' + formatarMoedaBrPwa(soma);
-        // Destino inteligente preenchido via aplicarEncadeamentoPlacaFrota()
+        // Se ja ha um cliente especifico selecionado em Destino, prioriza a NF/valor/bairro dele
+        var sDstAtual = document.getElementById('fr-destino');
+        if (sDstAtual && sDstAtual.value) {
+          aoSelecionarDestinoFrota();
+        }
       } else {
         if (chip) chip.style.display = 'none';
       }
@@ -3372,7 +3376,14 @@
       var local = String(e.bairro_distrito || e.municipio || '').trim();
       var nf = e.numero_danfe ? (' • NF ' + e.numero_danfe) : '';
       var label = cli + (local ? ' (' + local + ')' : '') + nf;
-      return { value: label, label: label, local: local, nf: e.numero_danfe || '' };
+      return {
+        value: label,
+        label: label,
+        local: local,
+        nf: String(e.numero_danfe || '').trim(),
+        valor: Number(e.valor_danfe || 0) || 0,
+        id_entrega: e.id_entrega || ''
+      };
     }
 
     function _listarParadasAtivasFrota_() {
@@ -3460,6 +3471,46 @@
       sel.value = val;
     }
 
+    function _formatarValorMoedaCampoPwa_(num) {
+      var n = Number(num || 0);
+      if (!isFinite(n) || n <= 0) return '';
+      return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function aoSelecionarDestinoFrota() {
+      var sDst = document.getElementById('fr-destino');
+      var valDst = sDst ? String(sDst.value || '').trim() : '';
+      var inpNf = document.getElementById('fr-nfes');
+      var inpVal = document.getElementById('fr-valor-nfes');
+      var inpSrv = document.getElementById('fr-servico');
+      if (!valDst) return;
+
+      var todas = _listarParadasAtivasFrota_().concat(_listarParadasConcluidasFrota_());
+      var parada = todas.find(function (p) { return p.value === valDst; });
+
+      if (parada) {
+        if (inpNf) inpNf.value = parada.nf || '';
+        if (inpVal) inpVal.value = parada.valor > 0 ? _formatarValorMoedaCampoPwa_(parada.valor) : '';
+        if (inpSrv) {
+          inpSrv.value = parada.local ? ('Entrega — ' + parada.local) : 'Entrega';
+          sincronizarChipsServicoFrota();
+        }
+        return;
+      }
+
+      // Destino nao e cliente da rota (ex.: filial/retorno/outros)
+      var isFilial = (FROTA_PWA.filiais || []).some(function (f) { return String(f).trim() === valDst; });
+      if (isFilial) {
+        if (inpNf) inpNf.value = '';
+        if (inpVal) inpVal.value = '';
+        if (inpSrv) {
+          var nomeCurto = valDst.indexOf('TLD') !== -1 ? 'TLD' : valDst;
+          inpSrv.value = 'Retorno / Filial — ' + nomeCurto;
+          sincronizarChipsServicoFrota();
+        }
+      }
+    }
+
     function aplicarEncadeamentoPlacaFrota() {
       var placa = (FROTA_PWA.placaQr || (document.getElementById('fr-placa') && document.getElementById('fr-placa').value) || '').trim().toUpperCase();
       var sFil = document.getElementById('fr-filial');
@@ -3479,10 +3530,7 @@
       if (sDst) {
         if (paradas.length) {
           _garantirOpcaoNoSelect_(sDst, paradas[0].value);
-          if (sSrv && (!sSrv.value.trim() || sSrv.value === 'Entrega') && paradas[0].local) {
-            sSrv.value = 'Entrega — ' + paradas[0].local;
-            sincronizarChipsServicoFrota();
-          }
+          aoSelecionarDestinoFrota();
         } else if (filBase && (!sDst.value || sDst.value === '')) {
           _garantirOpcaoNoSelect_(sDst, filBase);
         }
