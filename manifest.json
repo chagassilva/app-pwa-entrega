@@ -1,5 +1,5 @@
 {
-  "name": "Motorista V3 — Grupo",
+  "name": "APP De Entrega — Grupo MAF",
   "short_name": "Motorista V3",
   "description": "Aplicativo offline-first para rotas e baixa de entregas do Grupo",
   "start_url": "./index.html",
@@ -10,11 +10,23 @@
   "theme_color": "#172D4D",
   "lang": "pt-BR",
   "icons": [
-    {
-      "src": "https://portfolio.chagassilva.com/wp-content/uploads/2026/02/logo_sem_background.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  {
+    "src": "./icon-192.png",
+    "sizes": "192x192",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "./icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "./icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "maskable"
+  }
+]
 }
