@@ -2096,26 +2096,58 @@
       } catch (e) {}
     }
 
+    async function enfileirarAcaoOffline_(payload) {
+      try {
+        await idbPut('fila_sync', { payload: payload, created_at: new Date().toISOString() });
+        await atualizarBannerFila();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function _agoraDataBrPwa_() {
+      var d = new Date();
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      return dd + '/' + mm + '/' + d.getFullYear();
+    }
+
+    function _agoraHoraBrPwa_() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
     async function processarFilaOffline() {
       if (!navigator.onLine || !APP.apiUrl) return;
       var fila = await idbGetAll('fila_sync');
       if (!fila.length) { await atualizarBannerFila(); return; }
 
       var enviadas = 0;
+      var teveFrota = false;
+      var teveEntrega = false;
       for (var i = 0; i < fila.length; i++) {
         var item = fila[i];
         try {
           var res = await postGas(item.payload);
+          if (res && res.auth_expired) {
+            break;
+          }
           if (res && res.ok) {
             await idbDelete('fila_sync', item.queue_id);
             enviadas++;
+            if (item.payload && String(item.payload.action || '').indexOf('frota_') === 0) teveFrota = true;
+            else teveEntrega = true;
           }
         } catch (e) { break; }
       }
       await atualizarBannerFila();
       if (enviadas > 0) {
-        toast(enviadas + ' comprovante(s) sincronizado(s) com sucesso!', 'success');
-        await buscarMinhasEntregas();
+        toast(enviadas + ' registro(s) offline sincronizado(s) com sucesso!', 'success');
+        if (teveEntrega) await buscarMinhasEntregas();
+        if (teveFrota && typeof carregarBootstrapFrotaPwa === 'function') {
+          try { await carregarBootstrapFrotaPwa(true); } catch (ef) {}
+        }
       }
     }
 
@@ -2555,12 +2587,17 @@
       renderizarEntregas();
       toast('Saída registrada! Central notificada.', 'success');
 
+      var payloadSaida = {
+        action: 'iniciar_rota',
+        id_entrega: idEntrega,
+        motorista: (APP.motorista && APP.motorista.nome) || ''
+      };
       if (navigator.onLine && APP.apiUrl) {
-        postGas({
-          action: 'iniciar_rota',
-          id_entrega: idEntrega,
-          motorista: (APP.motorista && APP.motorista.nome) || ''
-        }).catch(function () {});
+        postGas(payloadSaida).catch(function () {
+          enfileirarAcaoOffline_(payloadSaida);
+        });
+      } else {
+        await enfileirarAcaoOffline_(payloadSaida);
       }
       if (gpsUrl) window.open(gpsUrl, '_blank');
     }
@@ -2574,12 +2611,17 @@
       renderizarEntregas();
       toast('Chegada registrada! Central avisada.', 'success');
 
+      var payloadCheg = {
+        action: 'cheguei_local',
+        id_entrega: idEntrega,
+        motorista: (APP.motorista && APP.motorista.nome) || ''
+      };
       if (navigator.onLine && APP.apiUrl) {
-        postGas({
-          action: 'cheguei_local',
-          id_entrega: idEntrega,
-          motorista: (APP.motorista && APP.motorista.nome) || ''
-        }).catch(function () {});
+        postGas(payloadCheg).catch(function () {
+          enfileirarAcaoOffline_(payloadCheg);
+        });
+      } else {
+        await enfileirarAcaoOffline_(payloadCheg);
       }
     }
 
@@ -3632,6 +3674,22 @@
       if (el) { el.value = ''; el.focus(); }
     }
 
+    function _limparFormSaidaFrota_(placa, destino) {
+      if (!FROTA_PWA.ultimosDestinos) FROTA_PWA.ultimosDestinos = {};
+      FROTA_PWA.ultimosDestinos[placa] = destino;
+      localStorage.setItem('MOT_V3_ORIGEM', destino);
+      _salvarCacheFrotaLocal_();
+      FROTA_PWA.idNovaSaida = gerarIdViagemFrota();
+      FROTA_PWA.fotoSaida = '';
+      document.getElementById('fr-km-saida').value = '';
+      document.getElementById('fr-destino').value = '';
+      document.getElementById('fr-nfes').value = '';
+      if (document.getElementById('fr-nfe-maf')) document.getElementById('fr-nfe-maf').value = '';
+      if (document.getElementById('fr-valor-maf')) document.getElementById('fr-valor-maf').value = '';
+      document.getElementById('fr-valor-nfes').value = '';
+      var ok1 = document.getElementById('fr-foto-saida-ok'); if (ok1) ok1.style.display = 'none';
+    }
+
     async function enviarSaidaFrota() {
       var placa = (FROTA_PWA.placaQr || document.getElementById('fr-placa').value || '').trim().toUpperCase();
       var origem = document.getElementById('fr-origem').value.trim();
@@ -3641,41 +3699,68 @@
         toast('Preencha placa, origem, destino e KM de saída.', 'error');
         return;
       }
+      var payload = {
+        action: 'frota_salvar_saida',
+        id_viagem: FROTA_PWA.idNovaSaida,
+        data: _agoraDataBrPwa_(),
+        hora_saida: _agoraHoraBrPwa_(),
+        motorista: APP.motorista.nome,
+        placa: placa,
+        filial_registro: document.getElementById('fr-filial').value,
+        rota_origem: origem,
+        rota_destino: destino,
+        km_saida: km,
+        nfes_vinculadas: document.getElementById('fr-nfes').value.trim(),
+        valor_total_nfes: parseMoedaBrPwa(document.getElementById('fr-valor-nfes').value),
+        nfe_maf: (document.getElementById('fr-nfe-maf') ? document.getElementById('fr-nfe-maf').value.trim() : ''),
+        valor_nfe_maf: (document.getElementById('fr-valor-maf') ? parseMoedaBrPwa(document.getElementById('fr-valor-maf').value) : 0),
+        servico: document.getElementById('fr-servico').value.trim() || 'Entrega',
+        foto_base64: FROTA_PWA.fotoSaida,
+        foto_mime: 'image/jpeg'
+      };
+      if (!navigator.onLine) {
+        var okOffS = await enfileirarAcaoOffline_(payload);
+        if (okOffS) {
+          if (!Array.isArray(FROTA_PWA.viagensAbertas)) FROTA_PWA.viagensAbertas = [];
+          FROTA_PWA.viagensAbertas.unshift({
+            id_viagem: payload.id_viagem,
+            placa: placa,
+            km_saida: km,
+            hora_saida: payload.hora_saida,
+            rota_origem: origem,
+            rota_destino: destino,
+            status: 'EM ABERTO'
+          });
+          _limparFormSaidaFrota_(placa, destino);
+          try { if (typeof renderizarSelectsFrotaPwa === 'function') renderizarSelectsFrotaPwa(); } catch (er) {}
+          toast('Sem internet: saída salva na fila offline!', 'warning');
+        } else {
+          toast('Não foi possível salvar offline.', 'error');
+        }
+        return;
+      }
       abrirLoadingPwa('Gravando saída...', 'Registrando viagem na Frota V2');
       try {
-        var res = await postGas({
-          action: 'frota_salvar_saida',
-          id_viagem: FROTA_PWA.idNovaSaida,
-          motorista: APP.motorista.nome,
-          placa: placa,
-          filial_registro: document.getElementById('fr-filial').value,
-          rota_origem: origem,
-          rota_destino: destino,
-          km_saida: km,
-          nfes_vinculadas: document.getElementById('fr-nfes').value.trim(),
-          valor_total_nfes: parseMoedaBrPwa(document.getElementById('fr-valor-nfes').value),
-          nfe_maf: (document.getElementById('fr-nfe-maf') ? document.getElementById('fr-nfe-maf').value.trim() : ''),
-          valor_nfe_maf: (document.getElementById('fr-valor-maf') ? parseMoedaBrPwa(document.getElementById('fr-valor-maf').value) : 0),
-          servico: document.getElementById('fr-servico').value.trim() || 'Entrega',
-          foto_base64: FROTA_PWA.fotoSaida,
-          foto_mime: 'image/jpeg'
-        });
+        var res = await postGas(payload);
         if (!res || !res.ok) { toast((res && res.error) || 'Erro ao salvar saída.', 'error'); return; }
         toast(res.mensagem || 'Saída registrada!', 'success');
-        if (!FROTA_PWA.ultimosDestinos) FROTA_PWA.ultimosDestinos = {};
-        FROTA_PWA.ultimosDestinos[placa] = destino;
-        localStorage.setItem('MOT_V3_ORIGEM', destino);
-        _salvarCacheFrotaLocal_();
-        FROTA_PWA.idNovaSaida = gerarIdViagemFrota();
-        FROTA_PWA.fotoSaida = '';
-        document.getElementById('fr-km-saida').value = '';
-        document.getElementById('fr-destino').value = '';
-        document.getElementById('fr-nfes').value = ''; if(document.getElementById('fr-nfe-maf')) document.getElementById('fr-nfe-maf').value = ''; if(document.getElementById('fr-valor-maf')) document.getElementById('fr-valor-maf').value = '';
-        document.getElementById('fr-valor-nfes').value = '';
-        var ok1 = document.getElementById('fr-foto-saida-ok'); if (ok1) ok1.style.display = 'none';
+        _limparFormSaidaFrota_(placa, destino);
         await carregarBootstrapFrotaPwa(true);
       } catch (e) {
-        toast('Erro de conexão ao gravar saída.', 'error');
+        await enfileirarAcaoOffline_(payload);
+        if (!Array.isArray(FROTA_PWA.viagensAbertas)) FROTA_PWA.viagensAbertas = [];
+        FROTA_PWA.viagensAbertas.unshift({
+          id_viagem: payload.id_viagem,
+          placa: placa,
+          km_saida: km,
+          hora_saida: payload.hora_saida,
+          rota_origem: origem,
+          rota_destino: destino,
+          status: 'EM ABERTO'
+        });
+        _limparFormSaidaFrota_(placa, destino);
+        try { if (typeof renderizarSelectsFrotaPwa === 'function') renderizarSelectsFrotaPwa(); } catch (er) {}
+        toast('Falha de rede: saída salva na fila offline!', 'warning');
       } finally {
         fecharLoadingPwa();
       }
@@ -3690,17 +3775,28 @@
         toast('Preencha viagem, KM, valor e litros.', 'error');
         return;
       }
+      var payload = {
+        action: 'frota_salvar_abastecimento',
+        id_viagem: idV,
+        km_abast: km,
+        valor_abast: val,
+        litros_abast: lit,
+        foto_base64: FROTA_PWA.fotoAbast,
+        foto_mime: 'image/jpeg'
+      };
+      if (!navigator.onLine) {
+        await enfileirarAcaoOffline_(payload);
+        FROTA_PWA.fotoAbast = '';
+        document.getElementById('fr-abast-km').value = '';
+        document.getElementById('fr-abast-valor').value = '';
+        document.getElementById('fr-abast-litros').value = '';
+        var ok2o = document.getElementById('fr-foto-abast-ok'); if (ok2o) ok2o.style.display = 'none';
+        toast('Sem internet: abastecimento salvo na fila offline!', 'warning');
+        return;
+      }
       abrirLoadingPwa('Salvando abastecimento...', 'Atualizando registro de combustível');
       try {
-        var res = await postGas({
-          action: 'frota_salvar_abastecimento',
-          id_viagem: idV,
-          km_abast: km,
-          valor_abast: val,
-          litros_abast: lit,
-          foto_base64: FROTA_PWA.fotoAbast,
-          foto_mime: 'image/jpeg'
-        });
+        var res = await postGas(payload);
         if (!res || !res.ok) { toast((res && res.error) || 'Erro ao salvar.', 'error'); return; }
         toast(res.mensagem || 'Abastecimento salvo!', 'success');
         FROTA_PWA.fotoAbast = '';
@@ -3710,7 +3806,13 @@
         var ok2 = document.getElementById('fr-foto-abast-ok'); if (ok2) ok2.style.display = 'none';
         await carregarBootstrapFrotaPwa(true);
       } catch (e) {
-        toast('Erro de conexão.', 'error');
+        await enfileirarAcaoOffline_(payload);
+        FROTA_PWA.fotoAbast = '';
+        document.getElementById('fr-abast-km').value = '';
+        document.getElementById('fr-abast-valor').value = '';
+        document.getElementById('fr-abast-litros').value = '';
+        var ok2e = document.getElementById('fr-foto-abast-ok'); if (ok2e) ok2e.style.display = 'none';
+        toast('Falha de rede: abastecimento salvo na fila offline!', 'warning');
       } finally {
         fecharLoadingPwa();
       }
@@ -3723,15 +3825,28 @@
         toast('Selecione a viagem e informe o KM de chegada.', 'error');
         return;
       }
+      var payload = {
+        action: 'frota_salvar_chegada',
+        id_viagem: idV,
+        hora_chegada: _agoraHoraBrPwa_(),
+        km_chegada: km,
+        foto_base64: FROTA_PWA.fotoCheg,
+        foto_mime: 'image/jpeg'
+      };
+      if (!navigator.onLine) {
+        await enfileirarAcaoOffline_(payload);
+        FROTA_PWA.viagensAbertas = (FROTA_PWA.viagensAbertas || []).filter(function (v) { return v.id_viagem !== idV; });
+        _salvarCacheFrotaLocal_();
+        FROTA_PWA.fotoCheg = '';
+        document.getElementById('fr-cheg-km').value = '';
+        var ok3o = document.getElementById('fr-foto-cheg-ok'); if (ok3o) ok3o.style.display = 'none';
+        try { if (typeof renderizarSelectsFrotaPwa === 'function') renderizarSelectsFrotaPwa(); } catch (er) {}
+        toast('Sem internet: chegada salva na fila offline!', 'warning');
+        return;
+      }
       abrirLoadingPwa('Finalizando viagem...', 'Calculando KM rodado e média km/L');
       try {
-        var res = await postGas({
-          action: 'frota_salvar_chegada',
-          id_viagem: idV,
-          km_chegada: km,
-          foto_base64: FROTA_PWA.fotoCheg,
-          foto_mime: 'image/jpeg'
-        });
+        var res = await postGas(payload);
         if (!res || !res.ok) { toast((res && res.error) || 'Erro ao finalizar.', 'error'); return; }
         toast(res.mensagem || 'Viagem finalizada!', 'success');
         FROTA_PWA.fotoCheg = '';
@@ -3739,7 +3854,14 @@
         var ok3 = document.getElementById('fr-foto-cheg-ok'); if (ok3) ok3.style.display = 'none';
         await carregarBootstrapFrotaPwa(true);
       } catch (e) {
-        toast('Erro de conexão.', 'error');
+        await enfileirarAcaoOffline_(payload);
+        FROTA_PWA.viagensAbertas = (FROTA_PWA.viagensAbertas || []).filter(function (v) { return v.id_viagem !== idV; });
+        _salvarCacheFrotaLocal_();
+        FROTA_PWA.fotoCheg = '';
+        document.getElementById('fr-cheg-km').value = '';
+        var ok3e = document.getElementById('fr-foto-cheg-ok'); if (ok3e) ok3e.style.display = 'none';
+        try { if (typeof renderizarSelectsFrotaPwa === 'function') renderizarSelectsFrotaPwa(); } catch (er) {}
+        toast('Falha de rede: chegada salva na fila offline!', 'warning');
       } finally {
         fecharLoadingPwa();
       }
