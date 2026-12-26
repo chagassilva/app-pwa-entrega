@@ -2321,6 +2321,8 @@
       APP.entregaAtiva = APP.entregas.find(function (x) { return x.id_entrega === idEntrega; });
       if (!APP.entregaAtiva) return;
       APP.fotoBase64 = '';
+      APP.fotoMime = '';
+      APP.fotoCarregando = false;
       APP.modoBaixa = 'foto';
       APP.temAssinatura = false;
       document.getElementById('baixa-input-foto').value = '';
@@ -2337,24 +2339,41 @@
     function aoCapturarFotoEntrega(event) {
       var file = event.target.files && event.target.files[0];
       if (!file) return;
+      APP.fotoCarregando = true;
+      APP.fotoBase64 = '';
+      APP.fotoMime = '';
       var reader = new FileReader();
+      reader.onerror = function () {
+        APP.fotoCarregando = false;
+        toast('Não foi possível ler a foto. Tente tirar novamente.', 'error');
+      };
       reader.onload = function (ev) {
         var img = new Image();
+        img.onerror = function () {
+          APP.fotoCarregando = false;
+          toast('Formato de imagem inválido no aparelho. Tente outra foto.', 'error');
+        };
         img.onload = function () {
-          var max = 1400, w = img.width, h = img.height;
-          if (w > max || h > max) {
-            if (w > h) { h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
+          try {
+            var max = 1280, w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            var cvs = document.createElement('canvas');
+            cvs.width = w; cvs.height = h;
+            cvs.getContext('2d').drawImage(img, 0, 0, w, h);
+            var url = cvs.toDataURL('image/jpeg', 0.78);
+            APP.fotoBase64 = url.split(',')[1];
+            APP.fotoMime = 'image/jpeg';
+            var prev = document.getElementById('baixa-preview');
+            prev.src = url;
+            prev.style.display = 'block';
+          } catch (err) {
+            toast('Falha ao preparar a foto do canhoto.', 'error');
+          } finally {
+            APP.fotoCarregando = false;
           }
-          var cvs = document.createElement('canvas');
-          cvs.width = w; cvs.height = h;
-          cvs.getContext('2d').drawImage(img, 0, 0, w, h);
-          var url = cvs.toDataURL('image/jpeg', 0.8);
-          APP.fotoBase64 = url.split(',')[1];
-          APP.fotoMime = 'image/jpeg';
-          var prev = document.getElementById('baixa-preview');
-          prev.src = url;
-          prev.style.display = 'block';
         };
         img.src = ev.target.result;
       };
@@ -2366,6 +2385,16 @@
       try {
       var rec = document.getElementById('baixa-recebedor').value.trim();
       if (!rec) { toast('Informe o nome de quem recebeu.', 'error'); return; }
+
+      if (APP.fotoCarregando) {
+        for (var _wt = 0; _wt < 20 && APP.fotoCarregando; _wt++) {
+          await new Promise(function (r) { setTimeout(r, 150); });
+        }
+        if (APP.fotoCarregando) {
+          toast('A foto ainda está processando. Aguarde 1 segundo e tente de novo.', 'error');
+          return;
+        }
+      }
 
       var agora = new Date();
       var ts = String(agora.getDate()).padStart(2, '0') + '/' +
@@ -2392,16 +2421,23 @@
       fecharModal('modal-baixa');
 
       if (navigator.onLine) {
+        var res = null;
         try {
-          var res = await postGas(payload);
-          if (res && res.ok) {
-            var entConcluida = APP.entregaAtiva;
-            toast('Entrega baixada com sucesso!', 'success');
-            await buscarMinhasEntregas();
-            mostrarCtaProximaSaida_(entConcluida);
-            return;
-          }
-        } catch (e) {}
+          res = await postGas(payload);
+        } catch (e) {
+          res = null;
+        }
+        if (res && res.ok) {
+          var entConcluida = APP.entregaAtiva;
+          toast('Entrega baixada com sucesso!', 'success');
+          await buscarMinhasEntregas();
+          mostrarCtaProximaSaida_(entConcluida);
+          return;
+        }
+        if (res && !res.ok) {
+          toast(res.error || 'Não foi possível salvar a baixa no servidor.', 'error');
+          return;
+        }
       }
 
       // Fallback automatico para fila IndexedDB (100% offline-first)
