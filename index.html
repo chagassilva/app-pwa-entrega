@@ -1461,6 +1461,17 @@
           <span class="material-symbols-outlined" style="color:#B58A45;">local_shipping</span> Registrar Saída
         </div>
 
+        <div id="frota-saida-lock-banner" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #D97706;color:#78350F;font-size:12.5px;line-height:1.4;">
+          <div style="font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#B45309;">lock</span>
+            Saída bloqueada — viagem em aberto
+          </div>
+          <div id="frota-saida-lock-txt" style="margin-bottom:8px;">Encerre a Chegada da viagem atual antes de iniciar uma nova Saída.</div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="trocarSubAbaFrota('chegada')">
+            <span class="material-symbols-outlined" style="font-size:16px;">flag</span> Ir para Chegada
+          </button>
+        </div>
+
         <div class="frota-nfe-chip" id="frota-nfe-auto-chip" style="display:none;">
           <span id="frota-nfe-auto-txt">NFs da rota carregadas</span>
           <button type="button" style="border:none;background:none;color:#B58A45;font-weight:800;font-size:11px;cursor:pointer;" onclick="preencherNfesDaRotaFrota()">Recarregar</button>
@@ -1543,7 +1554,7 @@
             <button type="button" class="frota-chip-srv" onclick="selecionarChipServicoFrota('Assistência')">Assistência</button>
           </div>
         </div>
-        <button type="button" class="btn btn-gold" style="width:100%;" onclick="enviarSaidaFrota()">
+        <button type="button" id="btn-enviar-saida-frota" class="btn btn-gold" style="width:100%;" onclick="enviarSaidaFrota()">
           <span class="material-symbols-outlined">play_arrow</span> Gravar Saída
         </button>
       </div>
@@ -3733,6 +3744,31 @@
       var sCh = document.getElementById('fr-cheg-viagem');
       if (sAb) sAb.innerHTML = optsAb;
       if (sCh) sCh.innerHTML = optsAb;
+      atualizarTravaSaidaFrota_();
+    }
+
+    function atualizarTravaSaidaFrota_() {
+      var abertas = Array.isArray(FROTA_PWA.abertas) ? FROTA_PWA.abertas : [];
+      var temAberta = abertas.length > 0;
+      var banner = document.getElementById('frota-saida-lock-banner');
+      var txt = document.getElementById('frota-saida-lock-txt');
+      var btn = document.getElementById('btn-enviar-saida-frota');
+      var subBtn = document.getElementById('fsub-saida');
+      if (banner) banner.style.display = temAberta ? 'block' : 'none';
+      if (txt && temAberta) {
+        var v = abertas[0];
+        txt.textContent = 'Você possui a viagem ' + (v.placa || '') + ' (' + (v.rota_origem || '') + ' → ' + (v.rota_destino || '') + ') em aberto. Encerre a Chegada antes de registrar uma nova Saída.';
+      }
+      if (btn) {
+        btn.disabled = temAberta;
+        btn.style.opacity = temAberta ? '0.45' : '1';
+        btn.style.pointerEvents = temAberta ? 'none' : 'auto';
+      }
+      if (subBtn) {
+        subBtn.innerHTML = temAberta
+          ? '<span class="material-symbols-outlined">lock</span> Saída'
+          : '<span class="material-symbols-outlined">local_shipping</span> Saída';
+      }
     }
 
     function atualizarAvisoKmSaidaFrota() {
@@ -3852,6 +3888,12 @@
     }
 
     async function enviarSaidaFrota() {
+      if (Array.isArray(FROTA_PWA.abertas) && FROTA_PWA.abertas.length > 0) {
+        atualizarTravaSaidaFrota_();
+        toast('Encerre a Chegada da viagem atual antes de iniciar nova Saída.', 'error');
+        trocarSubAbaFrota('chegada');
+        return;
+      }
       var placa = (FROTA_PWA.placaQr || document.getElementById('fr-placa').value || '').trim().toUpperCase();
       var origem = document.getElementById('fr-origem').value.trim();
       var destino = document.getElementById('fr-destino').value.trim();
