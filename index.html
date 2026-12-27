@@ -2260,7 +2260,7 @@
         '</div><div class="pwa-step-lbls"><span>Pendente</span><span>Em Rota</span><span>Chegando</span><span>Entregue</span></div>';
 
         var acoes = done || naFila
-          ? stepperHtml + (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
+          ? stepperHtml + (e.link_danfe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + safeUrl(e.link_danfe) + '"><span class="material-symbols-outlined">picture_as_pdf</span> Ver DANFE</a>' : '')
           : stepperHtml + '<div class="stop-actions">' +
               (isPendente
                 ? '<button class="btn btn-primary" style="grid-column:span 2;background:#15803D;" onclick="iniciarSaidaEntrega(\'' + esc(e.id_entrega) + '\', \'' + gpsUrl + '\')"><span class="material-symbols-outlined">play_arrow</span> Iniciar Entrega</button>'
@@ -2270,8 +2270,8 @@
                 ? '<button class="btn btn-outline" style="grid-column:span 2;background:#FAF6EE;border-color:#B58A45;color:#172D4D;font-weight:800;" onclick="marcarChegandoLocal(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined" style="color:#B58A45;">location_on</span> Cheguei no Local</button>'
                 : ''
               ) +
-              '<button class="btn btn-gold" ' + (isPendente ? 'style="grid-column:span 2;"' : '') + ' onclick="abrirModalBaixa(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">photo_camera</span> Baixar</button>' +
-              '<button class="btn btn-danger-outline" style="grid-column:span 2; height:36px; font-size:12px;" onclick="abrirModalOcorrencia(\'' + esc(e.id_entrega) + '\')"><span class="material-symbols-outlined">report_problem</span> Registrar Ocorrência</button>' +
+              '<button class="btn btn-gold" ' + (isPendente ? 'style="grid-column:span 2;"' : '') + ' data-id="' + esc(e.id_entrega) + '" onclick="abrirModalBaixa(this.dataset.id)"><span class="material-symbols-outlined">photo_camera</span> Baixar</button>' +
+              '<button class="btn btn-danger-outline" style="grid-column:span 2; height:36px; font-size:12px;" data-id="' + esc(e.id_entrega) + '" onclick="abrirModalOcorrencia(this.dataset.id)"><span class="material-symbols-outlined">report_problem</span> Registrar Ocorrência</button>' +
             '</div>';
 
         var stCardCls = done ? 'done' : (naFila ? 'queued' : (isChegando ? 'is-chegando' : (isPendente ? 'is-pendente' : 'is-emrota')));
@@ -2723,7 +2723,20 @@
     }
 
     function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
-    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/`/g, '&#96;');
+    }
+    function safeUrl(u) {
+      var s = String(u || '').trim();
+      if (/^https?:\/\//i.test(s)) return esc(s);
+      return '#';
+    }
     
     function abrirLoadingPwa(titulo, sub) {
       var el = document.getElementById('pwa-loading');
