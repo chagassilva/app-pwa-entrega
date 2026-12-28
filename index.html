@@ -2071,8 +2071,21 @@
         postGas({ action: 'logout_motorista' }).catch(function () {});
       }
       APP.sessionToken = '';
-      localStorage.removeItem('MOT_V3_SESSION_TOKEN');
-      localStorage.removeItem('MOT_V3_DRIVER');
+      APP.entregas = [];
+      if (typeof FROTA_PWA !== 'undefined') { FROTA_PWA.abertas = []; }
+      if (typeof idbClearAndSaveEntregas === 'function' && IDB) {
+        try { idbClearAndSaveEntregas([]); } catch (e) {}
+      }
+      var le = document.getElementById('lista-entregas');
+      if (le) le.innerHTML = '';
+      try {
+        Object.keys(localStorage).forEach(function (k) {
+          if (k.indexOf('MOT_V3_') === 0) localStorage.removeItem(k);
+        });
+      } catch (e) {
+        localStorage.removeItem('MOT_V3_SESSION_TOKEN');
+        localStorage.removeItem('MOT_V3_DRIVER');
+      }
       document.getElementById('screen-app').style.display = 'none';
       document.body.classList.add('login-mode');
       var orbOff = document.getElementById('login-ambient-orb'); if (orbOff) orbOff.style.display = 'block';
